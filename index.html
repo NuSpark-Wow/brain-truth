@@ -1489,8 +1489,17 @@ buildSpots();
 (function(){
   if(window.self===window.top) return;
   let last=0;
-  function sendH(){ const h=Math.ceil(document.documentElement.scrollHeight); if(Math.abs(h-last)>4){ last=h; parent.postMessage({type:'pp-frame-height',h:h},'*'); } }
-  if('ResizeObserver' in window) new ResizeObserver(sendH).observe(document.body);
+  // Measure the real content (not the frame's own height), so the frame can shrink as well as grow
+  function contentH(){
+    let bottom=0;
+    for(const el of document.body.children){
+      const cs=getComputedStyle(el); if(cs.position==='fixed'||cs.display==='none'||el.tagName==='SCRIPT') continue;
+      const r=el.getBoundingClientRect(); bottom=Math.max(bottom,r.bottom+window.pageYOffset+(parseFloat(cs.marginBottom)||0));
+    }
+    return Math.ceil(bottom+(parseFloat(getComputedStyle(document.body).paddingBottom)||0)+8);
+  }
+  function sendH(){ const h=contentH(); if(h>300&&Math.abs(h-last)>4){ last=h; parent.postMessage({type:'pp-frame-height',h:h},'*'); } }
+  if('ResizeObserver' in window){ const ro=new ResizeObserver(sendH); for(const el of document.body.children) ro.observe(el); }
   window.addEventListener('load',sendH); setInterval(sendH,1500);
   const native=Element.prototype.scrollIntoView;
   Element.prototype.scrollIntoView=function(opt){
