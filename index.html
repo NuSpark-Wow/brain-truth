@@ -102,10 +102,14 @@ b,strong{font-weight:700}
 .life h4{font-size:15px;color:var(--teal)}
 .ageswitch{display:flex;flex-wrap:wrap;align-items:center;gap:10px;background:#2C1A10;color:#F3E3BC;border-radius:14px;padding:10px 14px;margin-bottom:12px}
 .ageswitch .example{color:#E8D3A0}
+.parttile .tap{display:block;margin-top:6px;font-size:13px;font-weight:700;color:var(--teal)}
+.agepartbox{position:relative;background:#fff;border:2px solid var(--honey);border-radius:14px;padding:14px 16px;margin:0 0 14px;box-shadow:0 0 0 3px rgba(245,194,66,.25)}
+.agepartbox h4{color:var(--teal);margin:10px 0 2px;font-size:15px}.agepartbox p{margin:0 0 4px}
+.agepartbox .closex{position:absolute;top:8px;right:10px;border:0;background:transparent;font-size:18px;cursor:pointer;color:var(--text)}
 .partgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0 12px}
 .parttile{background:#FFF8E7;border:2px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer;transition:all .2s}
 .parttile h4{margin:0 0 4px;font-size:15px;color:var(--teal)}.parttile p{margin:0;font-size:15px}
-.parttile:hover,.parttile.on{border-color:var(--gold);box-shadow:0 0 0 3px rgba(245,194,66,.3)}
+.parttile:hover,.parttile.on{border-color:var(--honey);box-shadow:0 0 0 3px rgba(245,194,66,.3)}
 .agecard{cursor:pointer;transition:all .2s;position:relative}
 .agecard:hover{border-color:var(--teal);transform:translateY(-2px)}
 .agecard.on{border-color:var(--teal);background:#E8F5F1;box-shadow:0 0 0 3px rgba(62,142,126,.25)}
@@ -802,6 +806,7 @@ function buildSpots(){
 document.querySelectorAll('#brain .region').forEach(el=>{
   el.addEventListener('click',()=>{
     const id=el.dataset.id;
+    if(currentRoom==='ages' && $('agePartBox')){ agePart(id,null); return; }
     if(currentRoom!=='map') openRoom('map');
     showRegion(id);
   });
@@ -845,6 +850,7 @@ function toggleLabels(){
 /* ================= ROOMS ================= */
 function openRoom(id){
   stopRead();
+  if(id!=='map') mapReturn=null;
   currentRoom=id; const r=ROOMS.find(x=>x.id===id);
   document.querySelectorAll('#roombar button').forEach(b=>b.classList.toggle('on',b.dataset.room===id));
   $('room').classList.add('open'); $('roomTitle').textContent=r.name; say(r.say);
@@ -1059,7 +1065,8 @@ function showMoment(id){
 
 /* ----- Brain Map + Animal Brains ----- */
 function renderMap(){
-  $('roomBody').innerHTML=`
+  const back=mapReturn!==null?`<button class="btn small dark" style="margin-bottom:10px" onclick="backToAges()">&larr; Back to Through the Ages (${AGES[mapReturn].label})</button>`:'';
+  $('roomBody').innerHTML=back+`
    <div class="grid" style="grid-template-columns:1.25fr 1fr">
      <div class="card mapinfo" id="mapInfo"><h3>Tap a part</h3><p>Tap any colored part on the brain above, or pick one here. The dashed ones are deep inside, shown as if you could see through.</p></div>
      <div>${Object.entries(REGIONS).map(([k,r])=>`<button class="chip" onclick="showRegion('${k}')"><span class="swatch" style="background:${r.color}"></span>${r.name}</button>`).join(' ')}
@@ -1152,8 +1159,9 @@ function showAge(i){
   $('ageFacts').innerHTML=`${ageSwitch()}<h3>${a.label} (${a.range}): ${mode==='mental'?'the Mental Brain':'the Physical Brain'}</h3>
    <h4 class="sec-title" style="font-size:18px;margin-top:10px">What's happening in the brain</h4><p>${a.happening}</p><p>${a.happening2||''}</p>
    <h4 class="sec-title" style="font-size:18px">${mode==='mental'?'What each part helps you do at this age':'How each part changes at this age'}</h4>
-   <p class="example" style="margin-top:-4px">Tap a part to light it up on the big brain.</p>
-   <div class="partgrid">${(a.parts||[]).map(p=>`<div class="parttile" tabindex="0" role="button" onclick="agePart('${p[0]}',this)"><h4>${p[1]}</h4><p>${p[2]}</p></div>`).join('')}</div>
+   <p class="example" style="margin-top:-4px">Tap a part for more, and watch it light up on the big brain.</p>
+   <div class="partgrid">${(a.parts||[]).map(p=>`<div class="parttile" tabindex="0" role="button" data-part="${p[0]}" onclick="agePart('${p[0]}',this)"><h4>${p[1]}</h4><p>${p[2]}</p><span class="tap">Tap for more ›</span></div>`).join('')}</div>
+   <div id="agePartBox"></div>
    <h4 class="sec-title" style="font-size:18px">Why it matters</h4><p>${a.why}</p><p>${a.why2||''}</p>
    <h4 class="sec-title" style="font-size:18px">In real life</h4><ul>${a.real.map(r=>`<li>${r}</li>`).join('')}</ul>
    <div class="coach"><b>Brain-friendly tip:</b> ${a.tips}</div>
@@ -1171,9 +1179,25 @@ function ageSwitch(){
   return `<div class="ageswitch"><span>Look at this age through:</span><span class="modes small" role="group" aria-label="Brain view for this age"><button class="${mode==='physical'?'on':''}" onclick="setMode('physical')">Physical Brain</button><button class="${mode==='mental'?'on':''}" onclick="setMode('mental')">Mental Brain</button></span><span class="example">Switch back and forth to compare.</span></div>`;
 }
 function agePart(id,el){
+  const r=REGIONS[id]; if(!r) return;
+  if(!el) el=document.querySelector(`#ageFacts .parttile[data-part="${id}"]`);
   document.querySelectorAll('#ageFacts .parttile').forEach(t=>t.classList.toggle('on',t===el));
   clearLights(); light([id]);
+  const a=AGES[ageIdx]; const atAge=el?el.querySelector('p').innerHTML:'';
+  const life=(r.life||[])[0]||'';
+  $('agePartBox').innerHTML=`<div class="agepartbox"><button class="closex" onclick="closeAgePart()" aria-label="Close">✕</button>
+    <h3 style="margin-top:0"><span class="swatch" style="background:${r.color}"></span>${r.name}${r.deep?' <span class="tag">deep inside</span>':''}</h3>
+    ${atAge?`<h4>At this age (${a.label}, ${a.range})</h4><p>${atAge}</p>`:`<p class="example">This part isn't one of the six highlighted for ${a.label.toLowerCase()}, but here's what it does.</p>`}
+    <h4>${mode==='mental'?'What it does for your mind: '+r.label:'What this part does'}</h4><p>${mode==='mental'?r.mind:r.does}</p>
+    ${life?`<h4>In real life</h4><p>${life}${/[.!?]$/.test(life)?'':'.'}</p>`:''}
+    <div class="actions"><button class="btn small" onclick="partInMap('${id}')">See the full ${r.name} card in Brain Map</button></div></div>`;
+  linkTerms($('agePartBox'));
+  $('agePartBox').scrollIntoView({behavior:'smooth',block:'nearest'});
 }
+function closeAgePart(){ $('agePartBox').innerHTML=''; document.querySelectorAll('#ageFacts .parttile').forEach(t=>t.classList.remove('on')); clearLights(); }
+let mapReturn=null;
+function backToAges(){ const i=mapReturn; mapReturn=null; openRoom('ages'); $('ageSlider').value=i; showAge(i); setTimeout(()=>{ const g=document.querySelector('#ageFacts .partgrid'); if(g) g.scrollIntoView({behavior:'smooth',block:'start'}); },300); }
+function partInMap(id){ mapReturn=ageIdx; openRoom('map'); showRegion(id); }
 async function ageDeeper(i,btn){
   const a=mode==='mental'?Object.assign({},AGES[i],AGES_MENTAL[i]):AGES[i]; const box=$('ageDeeperBox'); btn.disabled=true; box.innerHTML=loadingHTML('Mr. Paul is digging deeper into the '+a.label.toLowerCase()+' brain...');
   const strip=t=>String(t||'').replace(/<[^>]+>/g,'');
@@ -1460,6 +1484,24 @@ function restartRead(){stopRead();readAloud();}
 /* ================= START ================= */
 $('banner').innerHTML=BANNER.map(b=>`<img src="${b}" alt="" onerror="this.style.visibility='hidden'">`).join('');
 buildSpots();
+
+/* ===== Website embed: tell the page our height, and scroll the page (not just the frame) ===== */
+(function(){
+  if(window.self===window.top) return;
+  let last=0;
+  function sendH(){ const h=Math.ceil(document.documentElement.scrollHeight); if(Math.abs(h-last)>4){ last=h; parent.postMessage({type:'pp-frame-height',h:h},'*'); } }
+  if('ResizeObserver' in window) new ResizeObserver(sendH).observe(document.body);
+  window.addEventListener('load',sendH); setInterval(sendH,1500);
+  const native=Element.prototype.scrollIntoView;
+  Element.prototype.scrollIntoView=function(opt){
+    try{ const y=this.getBoundingClientRect().top+window.pageYOffset; parent.postMessage({type:'pp-scroll-top',y:Math.max(0,y)},'*'); }
+    catch(e){ native.call(this,opt); }
+  };
+  window.scrollTo=function(){ parent.postMessage({type:'pp-scroll-top',y:0},'*'); };
+  const ow=window.openWho, og=window.openGlossary;
+  window.openWho=function(){ ow(); parent.postMessage({type:'pp-scroll-top',y:0},'*'); };
+  window.openGlossary=function(){ og(); parent.postMessage({type:'pp-scroll-top',y:0},'*'); };
+})();
 </script>
 </body>
 </html>
