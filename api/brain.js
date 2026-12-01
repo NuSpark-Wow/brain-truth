@@ -97,7 +97,9 @@ Reply with ONLY a JSON object, no other text:
  "steps": [3 or 4 objects {"title": "2-4 words", "text": "1-2 plain sentences"} that match the regions in order],
  "coachTip": "one practical, safe tip",
  "lifespan": {"baby": "0-4 years, 1 sentence", "kids": "5-17 years, 1 sentence", "adults": "18-64, 1 sentence", "older": "65+, 1 positive honest sentence"},
- "terms": [2 or 3 objects {"term": "word", "def": "plain-English definition"}],
+ "physicalSide": "1 sentence: what the actual brain parts, cells or chemicals are doing",
+ "mentalSide": "1 sentence: what the person thinks, feels or experiences",
+ "terms": [2 or 3 objects {"term": "word", "def": "plain-English definition", "side": "Physical" or "Mental"}],
  "keyThing": "the one key thing to remember, 1 sentence",
  "closestMoment": one of [${MOMENT_IDS.join(', ')}] if it closely matches, otherwise "",
  "followups": [3 short follow-up questions a curious person might ask next]
@@ -140,6 +142,20 @@ Reply with ONLY a JSON object:
  "funFact": "one surprising true fact (1-2 sentences)",
  "terms": [1 or 2 objects {"term": "word", "def": "plain-English definition"}]}`;
       const out = await callClaude(SAFETY, prompt, 1400);
+      return res.status(200).json(out);
+    }
+
+    if (action === 'term') {
+      const term = clean(body.term, 80);
+      const def = clean(body.def, 400);
+      if (!term) return res.status(400).json({ error: 'No word to explain.' });
+      const prompt = `${levelNote(level)}
+Brain word: "${term}"${def ? `\nShort definition already shown: "${def}"` : ''}
+Give a "learn more" explanation that goes a step beyond the short definition.
+Reply with ONLY a JSON object:
+{"explain": "3-4 plain sentences. Wrap 1-2 key words in **double asterisks**.",
+ "example": "one everyday-life example, 1 sentence"}`;
+      const out = await callClaude(SAFETY, prompt, 600);
       return res.status(200).json(out);
     }
 
