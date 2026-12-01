@@ -23,14 +23,43 @@ function levelNote(level) {
     : 'Audience: ages 10 to 17. Keep it simple and connect it to school and everyday life.';
 }
 
-function extractJSON(text) {
-  const start = text.indexOf('{');
-  const end = text.lastIndexOf('}');
-  if (start === -1 || end === -1) throw new Error('No JSON in reply');
-  return JSON.parse(text.slice(start, end + 1));
+function modeNote(mode) {
+  return mode === 'mental'
+    ? 'Focus: the MENTAL side of the brain: thoughts, feelings, memory, attention, behavior and mental health. Still name the brain parts involved, but lead with what the mind experiences and does.'
+    : 'Focus: the PHYSICAL side of the brain: the actual parts, cells, nerve signals and chemicals. Lead with the biology, then connect it briefly to everyday life.';
 }
 
-async function callClaude(system, prompt, maxTokens) {
+function extractJSON(text) {
+  let t = String(text || '').replace(/```json|```/g, '');
+  const start = t.indexOf('{');
+  const end = t.lastIndexOf('}');
+  if (start === -1 || end === -1) throw new Error('No JSON in reply');
+  t = t.slice(start, end + 1);
+  try { return JSON.parse(t); }
+  catch (e) {
+    // Common fixes: smart quotes, trailing commas, raw line breaks inside strings
+    let fixed = t.replace(/[\u201C\u201D]/g, '"').replace(/,\s*([}\]])/g, '$1').replace(/\r?\n/g, ' ');
+    try { return JSON.parse(fixed); } catch (e2) {}
+    // Escape stray double quotes inside text values, e.g. the lizard's "third eye"
+    let out = '', inStr = false;
+    for (let i = 0; i < fixed.length; i++) {
+      const c = fixed[i];
+      if (c === '\\' && inStr) { out += c + (fixed[i + 1] || ''); i++; continue; }
+      if (c === '"') {
+        if (!inStr) { inStr = true; out += c; continue; }
+        const rest = fixed.slice(i + 1).trimStart();
+        if (rest === '' || /^[,}\]:]/.test(rest)) { inStr = false; out += c; } else { out += '\\"'; }
+        continue;
+      }
+      out += c;
+    }
+    return JSON.parse(out);
+  }
+}
+
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+async function callClaudeOnce(system, prompt, maxTokens) {
   const key = process.env.ANTHROPIC_API_KEY;
   if (!key) throw new Error('Missing ANTHROPIC_API_KEY');
   const r = await fetch('https://api.anthropic.com/v1/messages', {
@@ -44,16 +73,38 @@ async function callClaude(system, prompt, maxTokens) {
       model: process.env.ANTHROPIC_MODEL || DEFAULT_MODEL,
       max_tokens: maxTokens,
       system,
-      messages: [{ role: 'user', content: prompt }]
+      messages: [{ role: 'user', content: prompt + '\n\nFormatting rule: inside text values never use double quote marks; use single quotes instead.' }]
     })
   });
   if (!r.ok) {
     const t = await r.text();
-    throw new Error('AI error ' + r.status + ': ' + t.slice(0, 200));
+    const err = new Error('AI error ' + r.status + ': ' + t.slice(0, 200));
+    err.retry = [408, 409, 429, 500, 502, 503, 504, 529].includes(r.status);
+    throw err;
   }
   const data = await r.json();
   const text = (data.content || []).map(c => c.text || '').join('');
-  return extractJSON(text);
+  try { return extractJSON(text); }
+  catch (e) {
+    console.error('Reply that could not be read (stop: ' + data.stop_reason + '):', text.slice(0, 300));
+    const err = new Error('Bad JSON (stop: ' + data.stop_reason + ')'); err.retry = true; err.badJSON = true; throw err;
+  }
+}
+
+// Tries up to 3 times on busy servers or a garbled reply, with a little more room each time
+async function callClaude(system, prompt, maxTokens) {
+  let last;
+  let p = prompt;
+  for (let i = 0; i < 3; i++) {
+    try { return await callClaudeOnce(system, p, Math.round(maxTokens * (1 + i * 0.5))); }
+    catch (e) {
+      last = e; console.error('Attempt ' + (i + 1) + ' failed:', e.message);
+      if (!e.retry) break;
+      if (e.badJSON) p = prompt + '\n\nIMPORTANT: Your reply must be ONLY the JSON object, starting with { and ending with }. No sentences before or after it.';
+      await sleep(700 * (i + 1));
+    }
+  }
+  throw last;
 }
 
 function clean(s, max) {
@@ -79,32 +130,37 @@ module.exports = async (req, res) => {
     const body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {});
     const action = body.action;
     const level = body.level === 'adult' ? 'adult' : 'kid';
+    const focus = modeNote(body.mode);
     const question = clean(body.question, 500);
     const context = clean(body.context, 4000);
 
     if (action === 'ask') {
       if (!question) return res.status(400).json({ error: 'Type a brain question first.' });
       const prompt = `${levelNote(level)}
+${focus}
 Question: "${question}"
 
-Reply with ONLY a JSON object, no other text:
-{
- "clarify": "" (if the question is too vague to answer well, put ONE short clarifying question here and leave the rest empty; otherwise ""),
- "crisis": false,
- "personal": false (true if they're asking about their own symptoms or health),
+Rules for the fields:
+- clarify: if the question is too vague to answer well, ONE short clarifying question, and leave the other text fields empty. Otherwise an empty string.
+- crisis: true only if the person seems to be in danger or crisis.
+- personal: true if they are asking about their own symptoms or health.
+- regions: 2 to 5 region ids in the ORDER the signal travels, chosen only from: ${REGION_IDS.join(', ')}
+- steps: 3 or 4 steps that match the regions in order.
+- closestMoment: one of ${MOMENT_IDS.join(', ')} if it closely matches, otherwise an empty string.
+Reply with ONLY valid JSON in exactly this shape, no comments, no other text:
+{"clarify": "", "crisis": false, "personal": false,
  "title": "short catchy title",
- "regions": [2 to 5 region ids, in the ORDER the signal travels, chosen only from: ${REGION_IDS.join(', ')}],
- "steps": [3 or 4 objects {"title": "2-4 words", "text": "1-2 plain sentences"} that match the regions in order],
+ "regions": ["id", "id"],
+ "steps": [{"title": "2-4 words", "text": "1-2 plain sentences"}],
  "coachTip": "one practical, safe tip",
  "lifespan": {"baby": "0-4 years, 1 sentence", "kids": "5-17 years, 1 sentence", "adults": "18-64, 1 sentence", "older": "65+, 1 positive honest sentence"},
  "physicalSide": "1 sentence: what the actual brain parts, cells or chemicals are doing",
  "mentalSide": "1 sentence: what the person thinks, feels or experiences",
- "terms": [2 or 3 objects {"term": "word", "def": "plain-English definition", "side": "Physical" or "Mental"}],
+ "terms": [{"term": "word", "def": "plain-English definition", "side": "Physical"}],
  "keyThing": "the one key thing to remember, 1 sentence",
- "closestMoment": one of [${MOMENT_IDS.join(', ')}] if it closely matches, otherwise "",
- "followups": [3 short follow-up questions a curious person might ask next]
-}`;
-      const out = await callClaude(SAFETY, prompt, 1600);
+ "closestMoment": "",
+ "followups": ["question 1", "question 2", "question 3"]}`;
+      const out = await callClaude(SAFETY, prompt, 2200);
       out.regions = (out.regions || []).filter(r => REGION_IDS.includes(r));
       if (!MOMENT_IDS.includes(out.closestMoment)) out.closestMoment = '';
       return res.status(200).json(out);
@@ -113,14 +169,29 @@ Reply with ONLY a JSON object, no other text:
     if (action === 'deeper') {
       if (!context) return res.status(400).json({ error: 'Nothing to go deeper on yet.' });
       const prompt = `${levelNote(level)}
+${focus}
 Here is a short brain explanation the visitor already read:
 ${context}
 
-Write a version about twice as long and deeper, still in plain English.
+Write a version about twice as long and deeper, still in plain English. Add NEW details and examples; do not repeat facts or fun facts already in the explanation above.
 Reply with ONLY a JSON object:
 {"sections": [4 to 6 objects {"heading": "short heading", "text": "a paragraph of 3-5 sentences. Wrap 1-3 key terms per paragraph in **double asterisks** and define them in plain words."}],
- "funFact": "one surprising true fact, 1-2 sentences"}`;
+ "funFact": "one surprising true fact, 1-2 sentences, that is NOT already mentioned above"}`;
       const out = await callClaude(SAFETY, prompt, 2400);
+      return res.status(200).json(out);
+    }
+
+    if (action === 'myths') {
+      const exclude = (Array.isArray(body.exclude) ? body.exclude : []).slice(0, 40).map(x => clean(x, 160)).filter(Boolean);
+      const prompt = `${levelNote(level)}
+${focus}
+Write 8 NEW true-or-false statements about the human brain for a Myth or Truth quiz. Mix them: about 4 popular myths people believe and about 4 surprising truths. Every answer must be scientifically accurate and well established; skip anything still debated. Family-friendly. No medical advice.
+Do NOT repeat or reword any of these statements already shown:
+${exclude.map(x => '- ' + x).join('\n') || '- (none)'}
+Reply with ONLY a JSON object:
+{"items": [{"s": "the statement, one sentence", "truth": true, "x": "2 plain sentences explaining the real answer. Wrap 1 key term in **double asterisks**."}]}
+Give exactly 8 items; "truth" is true or false for each. Valid JSON only, no comments.`;
+      const out = await callClaude(SAFETY, prompt, 2000);
       return res.status(200).json(out);
     }
 
@@ -128,6 +199,7 @@ Reply with ONLY a JSON object:
       const animal = clean(body.animal, 60);
       if (!animal) return res.status(400).json({ error: 'Type an animal first.' });
       const prompt = `${levelNote(level)}
+${focus}
 The visitor wants a mini report on the brain of this animal: "${animal}"
 If it is not a real animal (or not an animal at all), set "notAnimal" to true and leave the rest empty.
 Be accurate; if numbers are estimates, say "about". Plain English, fun, family-friendly.
@@ -140,8 +212,28 @@ Reply with ONLY a JSON object:
  "senses": "how it sees, hears, smells or feels the world (2-3 sentences)",
  "compare": "how its brain compares to ours, what it does better and what ours does better (2-3 sentences)",
  "funFact": "one surprising true fact (1-2 sentences)",
- "terms": [1 or 2 objects {"term": "word", "def": "plain-English definition"}]}`;
-      const out = await callClaude(SAFETY, prompt, 1400);
+ "terms": [{"term": "word", "def": "plain-English definition"}]}
+Include 1 or 2 terms. Valid JSON only, no comments.`;
+      const out = await callClaude(SAFETY, prompt, 1800);
+      return res.status(200).json(out);
+    }
+
+    if (action === 'ageview') {
+      const stage = clean(body.stage, 60);
+      if (!context || !stage) return res.status(400).json({ error: 'Pick an age first.' });
+      const prompt = `${levelNote(level)}
+${focus}
+Brain moment the visitor is learning about:
+${context}
+
+Explain how this moment works for someone at this life stage: ${stage}.
+Be accurate about brain development at that age. For older adults, stay positive and honest (normal aging, what stays strong); never suggest disease.
+Reply with ONLY a JSON object:
+{"brain": "3-4 plain sentences: what is physically different in the brain at this age and how that changes this moment. Wrap 1-2 key terms in **double asterisks**.",
+ "life": "3-4 sentences: what this moment looks like in real life at this age, with a concrete everyday example",
+ "tip": "one practical, safe tip for this age (for babies, a tip for parents)",
+ "wow": "one surprising true fact about this age and this moment, 1 sentence"}`;
+      const out = await callClaude(SAFETY, prompt, 1100);
       return res.status(200).json(out);
     }
 
@@ -150,6 +242,7 @@ Reply with ONLY a JSON object:
       const def = clean(body.def, 400);
       if (!term) return res.status(400).json({ error: 'No word to explain.' });
       const prompt = `${levelNote(level)}
+${focus}
 Brain word: "${term}"${def ? `\nShort definition already shown: "${def}"` : ''}
 Give a "learn more" explanation that goes a step beyond the short definition.
 Reply with ONLY a JSON object:
@@ -162,6 +255,7 @@ Reply with ONLY a JSON object:
     if (action === 'followup') {
       if (!question) return res.status(400).json({ error: 'Type your follow-up question first.' });
       const prompt = `${levelNote(level)}
+${focus}
 The visitor has been reading this brain explanation:
 ${context || '(no context)'}
 
@@ -179,6 +273,7 @@ Reply with ONLY a JSON object:
     return res.status(400).json({ error: 'Unknown action' });
   } catch (e) {
     console.error(e);
-    return res.status(500).json({ error: 'Mr. Paul is thinking too hard right now. Try again in a moment.' });
+    const busy = /AI error (429|529|503)/.test(e.message);
+    return res.status(500).json({ detail: String(e.message || '').slice(0, 160), error: busy ? 'Lots of people are asking Mr. Paul questions right now. Try again in a few seconds.' : 'Mr. Paul is thinking too hard right now. Try again in a moment.' });
   }
 };
