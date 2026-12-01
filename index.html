@@ -81,7 +81,7 @@ b,strong{font-weight:700}
 .controls{display:flex;flex-wrap:wrap;gap:6px}
 .grid{display:grid;gap:12px}
 .g2{grid-template-columns:repeat(2,1fr)}.g4{grid-template-columns:repeat(4,1fr)}
-.tile{background:#fff;border:2px solid var(--line);border-radius:14px;overflow:hidden;text-align:left;padding:0;color:var(--text)}
+.tile{background:#fff;border:2px solid var(--line);border-radius:14px;overflow:hidden;text-align:left;padding:0;color:var(--text);display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch}
 .tile:hover{border-color:var(--honey-dark);transform:translateY(-2px)}
 .tile img,.tile .ph{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;background:var(--honey)}
 .tile span{display:block;padding:8px 10px;font-weight:700;font-size:15px}
@@ -100,6 +100,18 @@ b,strong{font-weight:700}
 .life{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
 .life div{background:#fff;border:2px solid var(--line);border-radius:12px;padding:10px;font-size:15px}
 .life h4{font-size:15px;color:var(--teal)}
+.ageswitch{display:flex;flex-wrap:wrap;align-items:center;gap:10px;background:#2C1A10;color:#F3E3BC;border-radius:14px;padding:10px 14px;margin-bottom:12px}
+.ageswitch .example{color:#E8D3A0}
+.partgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0 12px}
+.parttile{background:#FFF8E7;border:2px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer;transition:all .2s}
+.parttile h4{margin:0 0 4px;font-size:15px;color:var(--teal)}.parttile p{margin:0;font-size:15px}
+.parttile:hover,.parttile.on{border-color:var(--gold);box-shadow:0 0 0 3px rgba(245,194,66,.3)}
+.agecard{cursor:pointer;transition:all .2s;position:relative}
+.agecard:hover{border-color:var(--teal);transform:translateY(-2px)}
+.agecard.on{border-color:var(--teal);background:#E8F5F1;box-shadow:0 0 0 3px rgba(62,142,126,.25)}
+.agecard .tap{display:block;margin-top:6px;font-size:13px;font-weight:700;color:var(--teal)}
+.agedetail{display:grid;grid-template-columns:1.4fr 1fr;gap:14px;margin-top:12px;background:#fff;border:2px solid var(--teal);border-radius:14px;padding:14px}
+.agedetail h4{color:var(--teal);margin:8px 0 2px}
 .coach{background:var(--espresso);color:var(--cream);border-radius:14px;padding:12px 14px;margin:14px 0}
 .coach b{color:var(--honey)}
 .terms{background:var(--cream);border:2px solid var(--line);border-radius:14px;padding:12px 14px}
@@ -167,7 +179,7 @@ input[type=range]{width:100%;accent-color:var(--orange)}
 .half.on{border-color:var(--honey-dark);box-shadow:0 0 0 3px rgba(246,196,69,.35)}
 .term{border-bottom:2px dotted var(--orange);cursor:pointer}
 .term:hover{background:#FFF0C2}
-.pop{position:fixed;z-index:60;max-width:340px;background:#fff;border:2px solid var(--honey-dark);border-radius:14px;padding:12px 14px;box-shadow:0 10px 30px rgba(0,0,0,.25);display:none}
+.pop{position:fixed;z-index:60;max-width:360px;max-height:75vh;overflow-y:auto;overscroll-behavior:contain;background:#fff;border:2px solid var(--honey-dark);border-radius:14px;padding:12px 14px;box-shadow:0 10px 30px rgba(0,0,0,.25);display:none}
 .pop.open{display:block}
 .pop h4{font-size:18px;margin-bottom:4px}
 .sidetag{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:1px 8px;margin-left:6px;vertical-align:2px}
@@ -183,6 +195,8 @@ footer b{color:var(--espresso)}
 
 @media(max-width:820px){
   .halves{grid-template-columns:1fr}
+  .agedetail{grid-template-columns:1fr}
+  .partgrid{grid-template-columns:1fr}
   .banner{grid-template-columns:repeat(4,1fr)}
   .roombar{grid-template-columns:repeat(3,1fr)}
   .steps,.g2,.agebox{grid-template-columns:1fr}
@@ -294,7 +308,8 @@ footer b{color:var(--espresso)}
     <div class="roomhead">
       <h2 id="roomTitle">Room</h2>
       <div class="controls">
-        <button class="btn small" onclick="readAloud()">Read to me</button>
+        <button class="btn small" onclick="readAloud()">Listen</button>
+        <button class="btn small" onclick="newVoice()">New Voice</button>
         <button class="btn small" id="pauseBtn" onclick="pauseRead()">Pause</button>
         <button class="btn small" onclick="stopRead()">Stop</button>
         <button class="btn small" onclick="restartRead()">Restart</button>
@@ -453,15 +468,15 @@ const MOMENTS = [
   life:{baby:'Young children\'s pretend play uses the same imagination skills.',kids:'Kids and teens daydream a lot, and it helps with creativity and planning.',adults:'Studies suggest adults\' minds wander almost half of their waking hours.',older:'Older adults tend to mind-wander a bit less and stay on task more.'},
   terms:[['default mode network','Brain areas that turn on when you\'re not focused on the outside world, like during daydreams.']],
   key:'Daydreaming isn\'t your brain switching off. A different brain network switches on.'},
- {id:'hangry',title:'Hangry',q:'Why do I get grumpy when I\'m hungry?',
+ {id:'hangry',title:'Hungry and grumpy',q:'Why do I get grumpy when I\'m hungry?',
   steps:[{r:'hypothalamus',t:'Fuel low',x:'Hours after eating, your blood sugar drops. Your hypothalamus notices.'},
    {r:'hypothalamus',t:'Hunger signals',x:'It sends out hunger signals, and your body releases stress hormones like cortisol and adrenaline.'},
    {r:'prefrontal',t:'Brakes weaken',x:'Your prefrontal cortex needs fuel too. With less, patience and self-control get weaker.'},
-   {r:'amygdala',t:'Hangry!',x:'Small annoyances feel big, and your brain may blame people instead of your empty stomach.'}],
+   {r:'amygdala',t:'Grumpy!',x:'Small annoyances feel big, and your brain may blame people instead of your empty stomach.'}],
   coach:'Eat a snack with some protein. Saying "I\'m hungry, not mad" really helps.',
   life:{baby:'Babies cry when hungry. That is hangry in its purest form.',kids:'Growing kids and teens need lots of fuel, so hunger hits hard.',adults:'Busy adults who skip meals feel it most.',older:'Some older adults feel hunger less strongly, so regular meals matter.'},
   terms:[['glucose','Sugar from food that your brain uses as its main fuel.'],['cortisol','A stress hormone that helps your body handle challenges.']],
-  key:'Hangry is real. A hungry brain has weaker brakes on bad moods.'},
+  key:'Being "hangry" (hungry + angry) is real. A hungry brain has weaker brakes on bad moods.'},
  {id:'laugh',title:'Laughing at a joke',q:'What happens in my brain when I laugh?',
   steps:[{r:'temporal',t:'Hear the joke',x:'Your temporal lobe processes the words and the setup.'},
    {r:'prefrontal',t:'Get the twist',x:'Your frontal lobe spots the surprise twist, the moment you "get it."'},
@@ -505,6 +520,10 @@ const AGES = [
   tips:'Stay social, keep moving, keep learning, and get your hearing checked. Hearing well keeps the brain engaged with the world.'}
 ];
 
+for(const [i,x] of [{"happening2": "The brain does not grow evenly. The parts for <b>seeing, hearing and moving</b> wire up first, which is why a baby's eyesight sharpens over the first months and crawling and walking follow. A fatty coating called <b>myelin</b> starts wrapping nerve fibers, making signals faster. The parts for planning and self-control are the last in line, so they have barely started.", "parts": [["brainstem", "Brainstem", "Already working at birth. It runs breathing, heartbeat, sucking and swallowing, so a newborn can survive from day one."], ["occipital", "Occipital lobe (seeing)", "A newborn sees clearly only about 8 to 12 inches away, about the distance to a parent's face. Vision gets much sharper over the first months."], ["temporal", "Temporal lobe (hearing and language)", "Babies can hear the sounds of every language. By about their first birthday, the brain tunes in to the language spoken at home."], ["cerebellum", "Cerebellum (balance)", "Grows very fast in the first year. That growth helps a baby go from wobbly to sitting, crawling and walking."], ["hippocampus", "Hippocampus (memory)", "Still developing. That is a big reason most people cannot remember being a baby. Earliest memories usually start around age 3 or 4."], ["prefrontal", "Prefrontal cortex (self-control)", "Barely started. Waiting, sharing and calming down are hard because the brain's brakes are not built yet."]], "why2": "This stage also shows how much the brain depends on experience. Babies who hear lots of words, get hugs and see faces build stronger connections than babies who are left alone for long stretches. <b>Toxic stress</b>, meaning constant stress with no caring adult to buffer it, can get in the way of healthy wiring. Ordinary everyday care is what the brain is waiting for.", "real_more": ["Peekaboo is a brain workout. It teaches babies that things still exist when they can't see them.", "Babies stare at faces more than almost anything else. The brain is built to learn from people first."], "wow": "Around ages 4 to 5, a child's brain uses up to about two-thirds of the body's resting energy. That is one reason young kids eat often and need so much sleep."}, {"happening2": "Scans show the brain's <b>gray matter</b> (the thinking cells) peaks around the start of the teen years and then slowly thins as pruning clears out unused connections. Meanwhile <b>white matter</b> (the insulated wiring) keeps growing, so different parts of the brain talk to each other faster. The bridge between the two halves, the <b>corpus callosum</b>, gets thicker too.", "parts": [["prefrontal", "Prefrontal cortex (planning)", "The last part to finish, not done until the mid-20s. Planning ahead and thinking before acting get better year by year."], ["amygdala", "Amygdala (feelings)", "Extra reactive in the teen years. Emotions can feel bigger and come on faster than they will later."], ["frontal", "Reward system", "Gets a strong boost of the feel-good chemical <b>dopamine</b>. Thrills, new things and friends' approval feel extra rewarding."], ["cerebellum", "Cerebellum (coordination)", "Keeps growing through the teen years. That is part of why sports, dance and music skills improve so much."], ["hippocampus", "Hippocampus (memory)", "Busy and strong. School years are a prime time for soaking up facts, languages and skills."], ["hypothalamus", "Hypothalamus (body clock)", "Releases the sleep chemical <b>melatonin</b> later at night in teens, which explains why teens feel awake late and sleepy in the morning."]], "why2": "Because the reward system speeds up before the brakes are finished, the teen years are a time of big learning and big risks. That's normal, not a flaw. It's the brain getting ready to leave home and figure out the world. Good sleep, real challenges and trusted adults help the wiring finish strong.", "real_more": ["Learning a second language is often easier as a kid. The sound-learning parts of the brain are still very flexible.", "Pulling an all-nighter before a test backfires. Sleep is when the brain saves what you studied."], "wow": "The teen brain changes so much that scientists say it is the biggest remodel since the toddler years."}, {"happening2": "Different brain skills peak at different ages. Studies suggest <b>raw speed</b> peaks around 18 to 20, short-term memory around 25 to 35, reading other people's emotions in the 40s and 50s, and <b>vocabulary</b> in the late 60s or later. The insulated wiring (white matter) keeps building until around the 40s, and gray matter slowly begins to thin, a little at a time.", "parts": [["prefrontal", "Prefrontal cortex (planning)", "Fully built by the mid-20s. Long-term planning, patience and weighing choices are at full strength."], ["amygdala", "Amygdala (feelings)", "Calmer than in the teen years. With the prefrontal cortex online, adults can usually talk themselves down faster."], ["hippocampus", "Hippocampus (memory)", "Sensitive to stress and sleep. Long-term stress can make memory worse, while regular exercise has been linked to a healthier hippocampus."], ["temporal", "Temporal lobe (knowledge)", "Keeps filling up with words, facts and know-how. Knowledge and vocabulary grow for decades."], ["frontal", "Frontal lobe (focus)", "Switching between tasks has a cost. Each switch makes the brain refocus, which is why multitasking feels draining."], ["thalamus", "Thalamus (signal hub)", "Fast and efficient, routing signals between senses and thinking areas at near-peak speed in early adulthood."]], "why2": "Adulthood is when lifestyle choices start adding up. Poor sleep, high blood pressure, smoking and inactivity are linked to a less healthy brain later on. On the flip side, staying active, learning new skills and keeping friendships build <b>cognitive reserve</b>. Think of it as money in the brain's savings account.", "real_more": ["Reading a coworker's mood better than you did at 22 is a skill that keeps improving into midlife.", "Taking a walk when you're stuck on a problem works. Movement boosts blood flow and focus."], "wow": "What's good for your heart is good for your brain. The brain gets about 15 to 20% of all the blood your heart pumps."}, {"happening2": "With normal aging, the brain slowly loses some volume, most in the <b>frontal lobes</b> and the <b>hippocampus</b>. The insulated wiring becomes a bit less efficient, so signals travel slower. But the brain adapts: older adults often use <b>both sides of the brain</b> for tasks younger people do with one side, which seems to help make up for the changes.", "parts": [["hippocampus", "Hippocampus (memory)", "Shrinks a bit with age. New memories, like where you parked, can take more effort, while long-ago memories often stay vivid."], ["frontal", "Frontal lobe (speed and focus)", "Thinking speed and juggling several things at once slow down a little. Taking one thing at a time helps."], ["temporal", "Temporal lobe (knowledge)", "Often at its best. Vocabulary and general knowledge can keep growing into the 70s."], ["amygdala", "Amygdala (feelings)", "Reacts less to negative things. Many older adults notice and remember the positive more, which scientists call the <b>positivity effect</b>."], ["prefrontal", "Both sides working together", "Older brains often call in the opposite side for extra help, a smart way of adapting."], ["thalamus", "Senses and sleep", "Deep sleep gets lighter and shorter with age, and hearing often fades. Both affect how well the brain stays engaged."]], "why2": "The brain stays able to learn for life. People who stay social, physically active and mentally busy tend to keep their thinking sharper for longer. Treating hearing loss, managing blood pressure and staying connected with others are among the things experts link to a healthier aging brain.", "real_more": ["Taking up painting, a language or a new card game at 75 builds new connections. It's never too late.", "Older adults often give better advice in tough situations. Experience is stored as patterns the brain can use."], "wow": "In many studies, older adults report feeling happier and less stressed day to day than people in their 20s and 30s."}].entries()){ Object.assign(AGES[i],x); AGES[i].real=AGES[i].real.concat(x.real_more); }
+
+const AGES_MENTAL=[{"happening": "On the mental side, babies are learning life's biggest lessons: who to trust, how to get comfort and how the world works. Within weeks they know a parent's face and voice, and around 6 to 9 months many get nervous around strangers. The strong bond with caregivers, called <b>attachment</b>, forms in these years and becomes a safe base for exploring.", "happening2": "Thinking grows fast too. Around 8 to 12 months babies learn that things still exist when hidden (<b>object permanence</b>). Words take off in the second year, pretend play starts around 18 months to 2, and by about age 4 kids begin to understand that other people have different thoughts and feelings than they do (<b>theory of mind</b>).", "parts": [["amygdala", "Amygdala (big feelings)", "Feelings come on strong with almost no tools to calm them. A caring adult acts as the outside calmer, called <b>co-regulation</b>."], ["temporal", "Temporal lobe (first words)", "First words come around the first birthday. Toddlers understand far more words than they can say."], ["hippocampus", "Hippocampus (routines)", "Babies remember faces, voices and daily routines, which is why predictable bedtimes feel so comforting."], ["prefrontal", "Prefrontal cortex (waiting)", "Waiting even a few seconds is hard. By 3 or 4, many kids can follow simple rules like taking turns, some of the time."], ["frontal", "Frontal lobe (pretend play)", "Using a block as a pretend phone shows the brain learning that one thing can stand for another, a building block for reading and math."], ["hypothalamus", "Hypothalamus (hungry and tired)", "Body signals rule moods. Many meltdowns are really hunger or tiredness talking."]], "why": "The safety and trust built now shape how a child handles stress, friendships and learning later. Kids with a secure base explore more, because they know someone has their back.", "why2": "Emotional skills are learned, not born. When adults name feelings and stay calm during a meltdown, the child's brain borrows that calm and slowly learns to do it alone.", "real": ["Crying when a stranger holds them is normal and shows the baby knows who their people are.", "The \"No!\" phase is a toddler practicing independence.", "A pretend tea party is serious brain work: imagination, language and taking turns.", "A favorite blanket or stuffed animal helps a toddler calm down on their own.", "Asking \"Why?\" 50 times a day is a brain hungry to understand how things work.", "Tears at daycare drop-off usually stop soon after the parent leaves. The child is learning that people come back."], "tips": "Respond to cries, name feelings out loud, keep routines predictable, and give lots of time to play and explore.", "wow": "Newborns only a few days old can tell their mother's voice from a stranger's. They heard it from inside the womb."}, {"happening": "School-age kids get much better at logical thinking, focusing for longer and following multi-step directions. Memory tricks like repeating and grouping start to show up. In the teen years, <b>abstract thinking</b> takes off: \"what if\" questions, big ideas, values and arguing a point.", "happening2": "The teen years also bring a big shift in who matters most. Friends and fitting in feel huge, and teens spend a lot of mental energy on <b>identity</b>: who am I, and where do I belong? The World Health Organization says half of all mental health conditions start by age 14, which is why coping skills and talking about feelings matter so much at this age.", "parts": [["prefrontal", "Prefrontal cortex (self-control)", "Planning and impulse control improve, but unevenly. Teens decide well when calm and less well when emotions or friends are in the mix."], ["amygdala", "Amygdala (moods)", "Moods can swing fast, and stress can feel bigger than it will later in life."], ["frontal", "Reward system (risk and bravery)", "Friends watching makes risks more tempting, but it also fuels good brave things like trying out for a team or speaking up."], ["temporal", "Social brain (what others think)", "Reading faces and caring about others' opinions is at a peak. Embarrassment can feel enormous."], ["hippocampus", "Hippocampus (learning)", "A prime time for learning. Sleep and stress have a big effect on how well studying sticks."], ["parietal", "Parietal lobe (reasoning)", "Math, science and \"what if\" thinking grow stronger, helping teens solve harder problems."]], "why": "These years build habits of mind: how you handle stress, mistakes, friendships and setbacks. Believing you can improve with practice helps many students keep going when school gets hard.", "why2": "Big feelings are normal. But feeling down, worried or not like yourself for weeks is worth talking about with a trusted adult. Getting help early works best.", "real": ["A friend's opinion can suddenly matter more than a parent's. That's normal and part of growing up.", "Feeling like everyone is watching you trip in the hallway is so common it has a name: the <b>imaginary audience</b>.", "Arguing more with parents is partly the brain practicing logic and independence.", "Scrolling and comparing yourself to others online can hit harder at this age.", "Moods can flip from great to awful in an afternoon.", "Daydreaming about the future, like jobs, style and who you'll be, is the brain building an identity."], "tips": "Talk about feelings, get enough sleep, take breaks from screens, and remember that asking for help is a strength. In a crisis, call or text 988.", "wow": "Being left out stings teens more than adults. In studies, even being left out of a simple computer ball-toss game upset teens more."}, {"happening": "By early adulthood, judgment and emotional control are fully online. Adults juggle work, relationships, money and family using the brain's <b>executive functions</b>: planning, organizing, staying on track and switching between tasks, all day long.", "happening2": "Personality tends to get steadier with age. Many people become calmer, more patient and more dependable through adulthood. The big mental challenge is <b>stress</b>: long-term stress affects sleep, mood, memory and focus. Anxiety and depression are common and very treatable, and talking with a professional helps.", "parts": [["prefrontal", "Prefrontal cortex (decisions)", "Weighs pros and cons and waits for bigger rewards later, like saving money instead of spending it now."], ["amygdala", "Amygdala (stress alarm)", "Still fires fight-or-flight over emails, bills and traffic. Long-term stress can keep the alarm switched on."], ["hippocampus", "Hippocampus (memory under pressure)", "Stress and poor sleep make you forgetful, like \"Where did I put my keys?\""], ["frontal", "Frontal lobe (attention)", "Attention is limited. Every phone notification pulls focus, and it takes time to get back on track."], ["temporal", "Social skills", "Empathy and reading people keep improving through midlife."], ["hypothalamus", "Hypothalamus (mood and body)", "Links stress to sleep, appetite and energy, which is why burnout feels physical."]], "why": "How adults handle stress, sleep and relationships affects mental health for decades. Strong friendships and social ties are among the best-studied protectors of well-being.", "why2": "Mental health is health. Feeling stressed sometimes is normal. Feeling hopeless, anxious or unable to cope for weeks is a sign to reach out. Therapists, doctors and support lines exist for exactly this. See the Mind Helpers bonus to learn who does what.", "real": ["Snapping at someone when you're tired is the stress alarm winning over the prefrontal cortex.", "Losing track of time while absorbed in a task is called <b>flow</b>, and it feels great.", "Worries feel bigger at 3 a.m. A tired brain is worse at putting things in perspective.", "Talking a problem through with a friend really does make it feel smaller.", "New habits stick through repetition. Small daily steps beat big one-time efforts.", "Feeling drained, cynical and running on empty can be signs of burnout."], "tips": "Protect sleep, move every day, keep friendships going, and try a calming habit like a short walk or slow breathing when stress builds.", "wow": "Simply putting a feeling into words, like \"I feel nervous,\" can calm the amygdala. Scientists call it <b>affect labeling</b>."}, {"happening": "Many older adults report feeling happier and calmer than younger adults. They tend to focus on meaningful relationships and let go of the small stuff. <b>Wisdom</b>, using experience to see the big picture and handle conflict, often grows with age.", "happening2": "Some mental tasks take more effort, like multitasking, recalling names quickly or learning new tech. Loneliness and untreated hearing loss can affect mood and thinking. <b>Depression is not a normal part of aging.</b> It's treatable at any age. Staying purposeful through volunteering, hobbies and family roles supports mental health.", "parts": [["amygdala", "Amygdala (calmer feelings)", "Reacts less to negative things, part of the <b>positivity effect</b>. Many older adults notice and remember the good more."], ["temporal", "Temporal lobe (stories and wisdom)", "Holds a lifetime of experience. Telling stories and giving advice draw on this rich store."], ["prefrontal", "Prefrontal cortex (careful decisions)", "Decisions may take a bit longer but are often more careful and less impulsive."], ["hippocampus", "Hippocampus (memory habits)", "Lists, calendars and routines help with new memories, while long-ago memories often stay vivid. Reminiscing is good for mood."], ["frontal", "Frontal lobe (focus)", "Tuning out distractions gets harder. A quiet room makes conversations and tasks easier."], ["hypothalamus", "Hypothalamus (sleep and mood)", "Sleep shifts earlier and gets lighter. Poor sleep can affect mood, so good sleep habits matter."]], "why": "Knowing what's normal, like slower name recall, and what's not, like big personality changes or getting lost in familiar places, helps people get help early and worry less.", "why2": "Purpose and connection matter as much as puzzles. Volunteering, mentoring, caring for grandkids and staying in touch with friends keep the mind engaged and mood steady.", "real": ["Grandparents often stay calm in a family crisis because they've seen similar storms pass.", "Writing things down isn't a sign of trouble. It's a smart memory tool at any age.", "Joining a club, choir or class fights loneliness, one of the biggest risks to mental health later in life.", "Sharing family stories helps the storyteller's mood and the listener's sense of belonging.", "Feeling sad for weeks or losing interest in favorite things is worth telling a doctor about.", "Many older adults say they care less about what others think, and feel freer because of it."], "tips": "Stay connected, keep a sense of purpose, keep learning, and talk to a doctor about mood changes, which are treatable at any age.", "wow": "Older adults tend to remember positive pictures better than negative ones, while younger adults often remember the negative ones more."}];
+
 const MYTHS = [
  {s:'We only use 10% of our brains.',truth:false,x:'Brain scans show we use virtually <b>all</b> of the brain, just not every part at the same moment.'},
  {s:'People are either "left-brained" or "right-brained."',truth:false,x:'The two halves specialize in some things (language is mostly on the left), but everyone uses <b>both sides</b> all the time. A big study of over 1,000 brains found no "dominant side" people.'},
@@ -514,6 +533,23 @@ const MYTHS = [
  {s:'Playing Mozart to babies makes them smarter.',truth:false,x:'The famous "Mozart effect" study was on college students, and the boost was small and short. Music is still great for babies, just not a smart pill.'},
  {s:'Your brain is about 60% fat.',truth:true,x:'Not counting water, the brain is about <b>60% fat</b>. Healthy fats help build the coating around nerve cells.'},
  {s:'Adults can\'t learn a new language well.',truth:false,x:'Kids pick up accents more easily, but adults can learn languages <b>very well</b>, and often learn grammar faster at first.'}
+,
+ {s:'Your brain keeps working hard while you sleep.',truth:true,x:'Sleep is busy time. The brain sorts and saves the day\'s <b>memories</b> and washes away waste that builds up while you are awake.'},
+ {s:'Your brain can feel pain.',truth:false,x:'Brain tissue has <b>no pain sensors</b>. Headaches come from the tissues, nerves and blood vessels around it. Surgeons can even operate on the brain while a patient is awake.'},
+ {s:'You learn best when teachers match your "learning style," like visual or hearing.',truth:false,x:'Many people have preferences, but careful studies have <b>not found</b> that teaching to a "style" helps people learn more. Mixing pictures, words and doing works for everyone.'},
+ {s:'Your brain is about three-quarters water.',truth:true,x:'The brain is about <b>75% water</b>. Even mild dehydration can make it harder to focus.'},
+ {s:'A bigger brain always means a smarter animal.',truth:false,x:'The sperm whale has the <b>biggest brain</b> on Earth. What matters more is how the brain is wired and how big it is compared to the body.'},
+ {s:'Brain-training games raise your overall intelligence.',truth:false,x:'You get <b>better at the games</b>, but studies show little boost to everyday thinking. Learning real skills, staying active and being social help more.'},
+ {s:'Exercise is good for your brain.',truth:true,x:'Moving your body boosts <b>blood flow</b> to the brain, helps it grow new connections and has been linked to a healthier hippocampus, the memory center.'},
+ {s:'Memories work like a perfect video recording.',truth:false,x:'Every time you remember something, your brain <b>rebuilds</b> it, and details can change. That is why two people can remember the same event differently.'},
+ {s:'Staying awake all night affects your brain a lot like being drunk.',truth:true,x:'Studies found that after about <b>17 to 19 hours awake</b>, reaction time and judgment can be as poor as someone who has been drinking.'},
+ {s:'Humans have only five senses.',truth:false,x:'Beyond sight, hearing, taste, smell and touch, your brain also senses <b>balance</b>, body position, temperature, pain and hunger.'},
+ {s:'The brain\'s wrinkles help it fit more thinking power.',truth:true,x:'The folds pack a huge sheet of <b>cortex</b> into your skull. Spread flat, it would be about the size of a large pillowcase.'},
+ {s:'Your brain is fully grown by age 18.',truth:false,x:'The <b>prefrontal cortex</b>, the part for planning and self-control, keeps developing into the <b>mid-20s</b>.'},
+ {s:'Mental health problems are a sign of personal weakness.',truth:false,x:'Mental health conditions come from a mix of <b>biology, genes and life events</b>, just like many physical illnesses. They are common and treatable, and asking for help takes strength.'},
+ {s:'People with amnesia usually forget who they are.',truth:false,x:'That happens a lot in movies, but it is <b>rare</b> in real life. Most amnesia makes it hard to form <b>new</b> memories, while a person still knows who they are.'},
+ {s:'Stress can make it harder to remember things.',truth:true,x:'Stress hormones like <b>cortisol</b> can get in the way of the hippocampus, which is why your mind can go blank during a big test.'},
+ {s:'Talking about your feelings can actually change your brain.',truth:true,x:'Brain scans show that talk therapy can change <b>brain activity</b>. Even naming a feeling out loud can help calm the brain\'s alarm, the amygdala.'}
 ];
 
 const WHO = [
@@ -720,7 +756,7 @@ const API = '/api/brain';
 /* ================= HELPERS ================= */
 const $ = id => document.getElementById(id);
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-function bold(s){return esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');}
+function bold(s){return esc(s).replace(/\*\*(.+?)\*\*/g,'<b class="aiterm">$1</b>');}
 function img(src,alt,cls,fallbackText){
   return `<img class="${cls}" src="${src}" alt="${esc(alt)}" data-fb="${esc(fallbackText||alt)}" onerror="imgFail(this)">`;
 }
@@ -738,8 +774,9 @@ function imgFail(el){
 }
 function loadingHTML(msg){return `<div class="loading"><span class="dots"><span></span><span></span><span></span></span>${esc(msg)}</div>`;}
 async function callAPI(payload){
-  const r = await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({level},payload))});
+  const r = await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({level,mode},payload))});
   const data = await r.json().catch(()=>({error:'Something went wrong. Try again.'}));
+  if((!r.ok || data.error) && data.detail) console.warn('Brain Truth AI detail:', data.detail);
   if(!r.ok || data.error) throw new Error(data.error||'Something went wrong. Try again.');
   return data;
 }
@@ -831,10 +868,14 @@ function explainHTML(o,imgSrc){
    <div class="keything">Key thing to remember: ${esc(o.key||o.keyThing||'')}</div>
    ${o.wow?`<div class="keything" style="background:#FFE9A8">Wow...Who Knew? ${esc(o.wow)}</div>`:''}
    <h3 class="sec-title">At every age</h3>
+   <p class="example" style="margin-top:-4px">Tap an age to see how this moment works at that stage of life.</p>
    <div class="life">
-     <div><h4>Baby & toddler (0–4)</h4>${esc(L.baby)}</div><div><h4>Kids & teens (5–17)</h4>${esc(L.kids)}</div>
-     <div><h4>Adults (18–64)</h4>${esc(L.adults)}</div><div><h4>Older adults (65+)</h4>${esc(L.older)}</div>
+     <div class="agecard" tabindex="0" role="button" onclick="ageDetail(0,this)"><h4>Baby & toddler (0–4)</h4>${esc(L.baby)}<span class="tap">Tap to explore ›</span></div>
+     <div class="agecard" tabindex="0" role="button" onclick="ageDetail(1,this)"><h4>Kids & teens (5–17)</h4>${esc(L.kids)}<span class="tap">Tap to explore ›</span></div>
+     <div class="agecard" tabindex="0" role="button" onclick="ageDetail(2,this)"><h4>Adults (18–64)</h4>${esc(L.adults)}<span class="tap">Tap to explore ›</span></div>
+     <div class="agecard" tabindex="0" role="button" onclick="ageDetail(3,this)"><h4>Older adults (65+)</h4>${esc(L.older)}<span class="tap">Tap to explore ›</span></div>
    </div>
+   <div id="ageDetail"></div>
    <div class="coach"><b>Brain Coach tip:</b> ${esc(o.coach||o.coachTip||'')}</div>
    ${terms?`<div class="terms"><h4>Words to know</h4>${terms}</div>`:''}
    ${moreLinks((o.title||'brain')+' brain')}
@@ -852,6 +893,20 @@ function explainHTML(o,imgSrc){
 function revealSteps(){document.querySelectorAll('#roomBody .step').forEach((s,i)=>setTimeout(()=>s.classList.add('show'),350*i+150));}
 function contextFrom(o){
   return `${o.title}. `+(o.steps||[]).map((s,i)=>`Step ${i+1}: ${(s.t||s.title)} - ${(s.x||s.text)}`).join(' ')+` Key thing: ${o.key||o.keyThing||''}`;
+}
+const ageCache={};
+async function ageDetail(i,el){
+  document.querySelectorAll('#roomBody .agecard').forEach(c=>c.classList.toggle('on',c===el));
+  const a=AGES[i]; const box=$('ageDetail'); const key=currentTopic+'|'+i+'|'+level+'|'+mode;
+  const brainPic=`<div class="minibrain">${miniBrain(a)}<p style="color:#E8D3A0;font-size:13px;margin:4px 0 0;text-align:center">${a.label} brain (${a.range})</p></div>`;
+  const render=d=>{ box.innerHTML=`<div class="agedetail"><div><h3>${esc(currentTopic)}: ${a.label} (${a.range})</h3>
+      <h4>The brain at this age</h4><p>${bold(d.brain)}</p><h4>What it looks like in real life</h4><p>${bold(d.life)}</p>
+      <div class="coach" style="margin:10px 0 0"><b>Tip for this age:</b> ${esc(d.tip)}</div>${d.wow?`<div class="keything" style="margin:10px 0 0">Wow...Who Knew? ${esc(d.wow)}</div>`:''}</div>${brainPic}</div>`; linkTerms(box); };
+  if(ageCache[key]){ render(ageCache[key]); return; }
+  box.innerHTML=`<div class="agedetail"><div>${loadingHTML('Looking at this moment for '+a.label.toLowerCase()+'...')}</div>${brainPic}</div>`;
+  box.scrollIntoView({behavior:'smooth',block:'nearest'});
+  try{ const d=await callAPI({action:'ageview',context:currentContext,stage:a.label+' ('+a.range+' years)'}); ageCache[key]=d; render(d); }
+  catch(e){ box.innerHTML=`<p class="err">${esc(e.message)}</p>`; }
 }
 async function goDeeper(btn){
   if(!currentContext) return;
@@ -909,11 +964,12 @@ function setMode(m){
   $('modeHint').textContent=m==='mental'?'The mental side: what each part helps you do.':'The physical side: the actual parts. Tap any part.';
   say(m==='mental'?'Mental Brain: same brain, but now you see what each part helps you DO: memory, emotions, focus and more. Check out the Mind Helpers bonus!':'Physical Brain: the actual parts, cells and chemicals. Tap any part to learn about it.');
   document.querySelectorAll('.half').forEach(h=>h.classList.toggle('on',(h.classList.contains('ment')&&m==='mental')||(h.classList.contains('phys')&&m==='physical')));
+  if(currentRoom==='ages'&&$('ageFacts')) showAge(ageIdx);
 }
 
 /* ===== Brain Words: tappable terms ===== */
 function normTerm(t){return String(t||'').toLowerCase().replace(/[“”"':.,!?()]/g,'').replace(/\s+/g,' ').trim();}
-function findTerm(t){const n=normTerm(t); if(TERMS[n]) return n; if(TERM_ALIAS[n]) return TERM_ALIAS[n]; if(n.endsWith('s')&&TERMS[n.slice(0,-1)]) return n.slice(0,-1); return null;}
+function findTerm(t){const n=normTerm(t); if(TERMS[n]) return n; const hit=Object.keys(TERMS).find(k=>normTerm(k)===n); if(hit) return hit; if(TERM_ALIAS[n]) return TERM_ALIAS[n]; if(n.endsWith('s')&&TERMS[n.slice(0,-1)]) return n.slice(0,-1); return null;}
 function addTerm(t,def,side){const n=normTerm(t); if(!n||TERMS[n]) return; TERMS[n]=[side==='Mental'?'Mental':'Physical',def||'']; }
 function boldTermsIn(el){
   const keys=Object.keys(TERMS).filter(k=>k.length>3&&!['brain','mind'].includes(k)).sort((a,b)=>b.length-a.length);
@@ -927,7 +983,10 @@ function linkTerms(root){
   root.querySelectorAll('.step p, .life div, .half').forEach(boldTermsIn);
   root.querySelectorAll('b,strong').forEach(b=>{
     if(b.classList.contains('term')) return;
-    const k=findTerm(b.textContent); if(!k) return;
+    let k=findTerm(b.textContent);
+    if(!k && b.classList.contains('aiterm')){ const n=normTerm(b.textContent); const w=n.split(' ').length;
+      if(n.length>2 && n.length<=40 && w<=5){ TERMS[n]=[mode==='mental'?'Mental':'Physical','',null,true]; k=n; } }
+    if(!k) return;
     b.classList.add('term'); b.setAttribute('role','button'); b.tabIndex=0; b.dataset.term=k;
     b.addEventListener('click',e=>{e.stopPropagation();showTerm(k,b);});
     b.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();showTerm(k,b);}});
@@ -935,21 +994,33 @@ function linkTerms(root){
 }
 function showTerm(k,anchor){
   const t=TERMS[k]; if(!t) return; const pop=$('pop');
+  if(t[3] && !t[1]){ pop.innerHTML=loadingHTML('Looking up '+k+'...'); placePop(anchor);
+    callAPI({action:'term',term:k,def:''}).then(d=>{ t[1]=String(d.explain||'').replace(/\*\*/g,'').split(/(?<=[.!?])\s/)[0]||'A brain word.'; if(pop.classList.contains('open')) showTerm(k,anchor); })
+      .catch(e=>{ pop.innerHTML=`<p class="err">${esc(e.message)}</p><button class="btn small" onclick="closePop()">Close</button>`; });
+    return; }
   const nice=k.replace(/\b\w/g,c=>c.toUpperCase()).replace('Cbt','CBT').replace("Broca'S","Broca's");
   pop.innerHTML=`<h4>${esc(nice)}<span class="sidetag ${t[0]}">${t[0]}</span></h4><p style="margin:4px 0 8px">${esc(t[1])}</p>
    <div class="actions" style="margin:0"><button class="btn small dark" onclick="learnMore('${k.replace(/'/g,"\\'")}',this)">Learn more</button><button class="btn small" onclick="closePop()">Close</button></div><div id="popMore"></div><p style="margin:8px 0 0;font-size:13px"><a href="https://www.google.com/search?q=${encodeURIComponent(k)}+brain+site%3Abrainfacts.org" target="_blank" rel="noopener" style="color:#8A3B12;font-weight:700">Learn even more on BrainFacts.org</a></p>`;
-  const r=anchor.getBoundingClientRect(); pop.classList.add('open');
+  placePop(anchor);
+  if(t[2]){ clearLights(); light([t[2]]); }
+}
+function placePop(anchor){
+  const pop=$('pop'); const r=anchor.getBoundingClientRect(); pop.classList.add('open');
   const w=Math.min(340,window.innerWidth-20); let left=Math.min(Math.max(10,r.left),window.innerWidth-w-10);
   let top=r.bottom+8; if(top+220>window.innerHeight) top=Math.max(10,r.top-230);
   pop.style.left=left+'px'; pop.style.top=top+'px';
-  if(t[2]){ clearLights(); light([t[2]]); }
 }
 function closePop(){$('pop').classList.remove('open');}
-document.addEventListener('click',e=>{ if(!e.target.closest('#pop')&&!e.target.closest('.term')) closePop(); });
+document.addEventListener('click',e=>{ const pop=$('pop'); if(e.composedPath().includes(pop)) return; if(!e.target.closest||!e.target.closest('.term')) closePop(); });
+document.addEventListener('keydown',e=>{ if(e.key==='Escape') closePop(); });
+function fitPop(){ const pop=$('pop'); if(!pop.classList.contains('open')) return; const r=pop.getBoundingClientRect(); const room=window.innerHeight-10;
+  if(r.bottom>room){ pop.style.top=Math.max(10,room-r.height)+'px'; } }
+window.addEventListener('resize',fitPop);
 async function learnMore(k,btn){
-  btn.disabled=true; const box=$('popMore'); box.innerHTML=loadingHTML('Getting more...');
+  btn.disabled=true; const box=$('popMore'); box.innerHTML=loadingHTML('Getting more...'); fitPop();
   try{ const d=await callAPI({action:'term',term:k,def:(TERMS[k]||[])[1]||''});
     box.innerHTML=`<p style="margin:8px 0 4px">${bold(d.explain)}</p>${d.example?`<p style="margin:4px 0"><b>Everyday example:</b> ${esc(d.example)}</p>`:''}`;
+    fitPop();
   }catch(e){box.innerHTML=`<p class="err">${esc(e.message)}</p>`;}
 }
 function openGlossary(){
@@ -967,8 +1038,16 @@ function crisisHTML(){return `<div class="crisis"><b>You matter.</b> If you're h
 /* ----- Watch It Happen ----- */
 function renderWatch(){
   currentMoment=null;
-  $('roomBody').innerHTML=`<p>Pick a brain moment:</p><div class="grid g4">${MOMENTS.map(m=>`<button class="tile" onclick="showMoment('${m.id}')">${img(`${m.id}-${level}.jpg`,m.title,'',m.title)}<span>${esc(m.title)}</span></button>`).join('')}</div>`;
+  $('roomBody').innerHTML=`<p>Pick a brain moment:</p><div class="grid g4">${MOMENTS.map(m=>`<button class="tile" onclick="showMoment('${m.id}')">${img(`${m.id}-${level}.jpg`,m.title,'',m.title)}<span>${esc(m.title)}</span></button>`).join('')}</div>
+   <div class="card ownmoment" style="margin-top:16px"><h3 style="margin-top:0">Got your own brain moment?</h3>
+    <p>Describe something your brain does, and Mr. Paul will build a custom report on it, step by step.</p>
+    <label class="lb" for="momentInput">Your brain moment</label>
+    <p class="example" style="margin:0 0 6px">Example: getting goosebumps from music, forgetting a name right after hearing it, feeling someone staring at you</p>
+    <div class="row"><input type="text" id="momentInput" onkeydown="if(event.key==='Enter')ownMoment()"><button class="btn dark" onclick="ownMoment()">Explain it</button></div>
+    <div id="momentErr" class="err"></div></div>
+   <div id="momentBox"></div>`;
 }
+function ownMoment(extra){ askBrain(extra,{input:'momentInput',err:'momentErr',box:'momentBox',prefix:'Brain moment: ',note:'Explain what happens in the brain during this everyday moment.',empty:'Describe your brain moment first.'}); }
 function showMoment(id){
   stopRead();
   const m=MOMENTS.find(x=>x.id===id); currentMoment=id;
@@ -1067,37 +1146,87 @@ function renderAges(){
   showAge(0);
 }
 function showAge(i){
-  const a=AGES[i];
+  ageIdx=i; const base=AGES[i]; const a=mode==='mental'?Object.assign({},base,AGES_MENTAL[i]):base;
   $('ageImg').innerHTML=img(a.img,a.label,'scene',a.label+': '+a.happening.replace(/<[^>]+>/g,'').split('. ')[0]+'.');
   $('ageBrain').innerHTML=miniBrain(a)+`<p style="color:#E8D3A0;font-size:14px;margin:4px 0 0;text-align:center">Gold lines show connections: ${i===0?'tons of thin new ones':i===1?'pruned, so the used ones get stronger':i===2?'strong, fast highways':'thick, well-worn paths built by experience'}</p>`;
-  $('ageFacts').innerHTML=`<h3>${a.label} (${a.range})</h3>
-   <h4 class="sec-title" style="font-size:18px;margin-top:10px">What's happening in the brain</h4><p>${a.happening}</p>
-   <h4 class="sec-title" style="font-size:18px">Why it matters</h4><p>${a.why}</p>
+  $('ageFacts').innerHTML=`${ageSwitch()}<h3>${a.label} (${a.range}): ${mode==='mental'?'the Mental Brain':'the Physical Brain'}</h3>
+   <h4 class="sec-title" style="font-size:18px;margin-top:10px">What's happening in the brain</h4><p>${a.happening}</p><p>${a.happening2||''}</p>
+   <h4 class="sec-title" style="font-size:18px">${mode==='mental'?'What each part helps you do at this age':'How each part changes at this age'}</h4>
+   <p class="example" style="margin-top:-4px">Tap a part to light it up on the big brain.</p>
+   <div class="partgrid">${(a.parts||[]).map(p=>`<div class="parttile" tabindex="0" role="button" onclick="agePart('${p[0]}',this)"><h4>${p[1]}</h4><p>${p[2]}</p></div>`).join('')}</div>
+   <h4 class="sec-title" style="font-size:18px">Why it matters</h4><p>${a.why}</p><p>${a.why2||''}</p>
    <h4 class="sec-title" style="font-size:18px">In real life</h4><ul>${a.real.map(r=>`<li>${r}</li>`).join('')}</ul>
    <div class="coach"><b>Brain-friendly tip:</b> ${a.tips}</div>
-   <button class="btn small" onclick="copyForAI(this,'the brain at the ${a.label} stage (${a.range})','ageFacts')">Copy for another AI</button>`;
+   ${a.wow?`<div class="keything">Wow...Who Knew? ${a.wow}</div>`:''}
+   ${moreLinks('brain development '+(i===0?'babies toddlers':i===1?'teens':i===2?'adults':'aging'))}
+   <div class="actions"><button class="btn small" onclick="ageDeeper(${i},this)">Go deeper</button>
+   <button class="btn small" onclick="copyForAI(this,'the ${mode==='mental'?'mental':'physical'} brain at the ${a.label} stage (${a.range})','ageFacts')">Copy for another AI</button></div>
+   <div id="ageDeeperBox"></div>`;
   linkTerms($('ageFacts'));
   say(a.label+': '+a.happening.replace(/<[^>]+>/g,'').split('. ')[0]+'.');
 }
 
+let ageIdx=0;
+function ageSwitch(){
+  return `<div class="ageswitch"><span>Look at this age through:</span><span class="modes small" role="group" aria-label="Brain view for this age"><button class="${mode==='physical'?'on':''}" onclick="setMode('physical')">Physical Brain</button><button class="${mode==='mental'?'on':''}" onclick="setMode('mental')">Mental Brain</button></span><span class="example">Switch back and forth to compare.</span></div>`;
+}
+function agePart(id,el){
+  document.querySelectorAll('#ageFacts .parttile').forEach(t=>t.classList.toggle('on',t===el));
+  clearLights(); light([id]);
+}
+async function ageDeeper(i,btn){
+  const a=mode==='mental'?Object.assign({},AGES[i],AGES_MENTAL[i]):AGES[i]; const box=$('ageDeeperBox'); btn.disabled=true; box.innerHTML=loadingHTML('Mr. Paul is digging deeper into the '+a.label.toLowerCase()+' brain...');
+  const strip=t=>String(t||'').replace(/<[^>]+>/g,'');
+  const ctx=`The ${mode==='mental'?'mental side (thoughts, feelings, memory, behavior)':'physical side (parts, cells, chemicals)'} of the brain at the ${a.label} stage (${a.range} years). ${strip(a.happening)} ${strip(a.happening2)} Parts: ${(a.parts||[]).map(p=>p[1]+': '+strip(p[2])).join(' ')} Why it matters: ${strip(a.why)} ${strip(a.why2)} Fact already shown: ${strip(a.wow)}`;
+  try{ const d=await callAPI({action:'deeper',context:ctx});
+    box.innerHTML=`<div class="card" style="margin-top:10px">${(d.sections||[]).map(x=>`<h4 style="margin-top:8px">${esc(x.heading)}</h4><p>${bold(x.text)}</p>`).join('')}${d.funFact?`<div class="keything">Wow...Who Knew? ${bold(d.funFact)}</div>`:''}</div>`; linkTerms(box);
+  }catch(e){box.innerHTML=`<p class="err">${esc(e.message)}</p>`;}
+  btn.disabled=false;
+}
+
 /* ----- Myth or Truth ----- */
-let mythScore={right:0,done:0};
-function renderMyth(){
-  mythScore={right:0,done:0};
-  $('roomBody').innerHTML=`<p id="mythScore"><b>Score:</b> 0 of 0</p><div class="grid g2">${MYTHS.map((m,i)=>`
-   <div class="card myth" id="myth${i}"><p><b>${esc(m.s)}</b></p>
+let mythScore={right:0,done:0}, mythShown=[], mythUsed={};
+function mythCard(m,i){ return `<div class="card myth" id="myth${i}"><p><b>${esc(m.s)}</b></p>
     <div class="actions" style="margin:6px 0"><button class="btn small" onclick="guessMyth(${i},false)">Myth</button><button class="btn small" onclick="guessMyth(${i},true)">Truth</button></div>
-    <div class="result"></div></div>`).join('')}</div>
-   <div class="actions"><button class="btn small" onclick="copyForAI(this,'brain myths and truths','roomBody')">Copy for another AI</button></div>`;
+    <div class="result"></div></div>`; }
+function nextStaticMyths(){ return MYTHS.filter(m=>!mythUsed[m.s]).sort(()=>Math.random()-.5).slice(0,8); }
+function addMythSet(set){
+  const start=mythShown.length; set.forEach(m=>{mythShown.push(m); mythUsed[m.s]=1;});
+  const wrap=document.createElement('div'); wrap.className='grid g2'; wrap.style.marginTop='12px';
+  wrap.innerHTML=set.map((m,k)=>mythCard(m,start+k)).join(''); $('mythSets').appendChild(wrap);
+  return wrap;
+}
+function renderMyth(){
+  mythScore={right:0,done:0}; mythShown=[]; mythUsed={};
+  $('roomBody').innerHTML=`<p id="mythScore"><b>Score:</b> 0 of 0</p><div id="mythSets"></div>
+   <div id="mythMoreBox"></div>
+   <div class="actions"><button class="btn dark" id="mythMoreBtn" onclick="moreMyths(this)">Want 8 more?</button>
+   <button class="btn small" onclick="copyForAI(this,'brain myths and truths','roomBody')">Copy for another AI</button></div>`;
+  addMythSet(nextStaticMyths());
+}
+async function moreMyths(btn){
+  let set=nextStaticMyths();
+  if(set.length===8){ const w=addMythSet(set); w.scrollIntoView({behavior:'smooth',block:'start'}); return; }
+  btn.disabled=true; const box=$('mythMoreBox'); box.innerHTML=loadingHTML('Mr. Paul is finding 8 more myths and truths...');
+  try{
+    const d=await callAPI({action:'myths',exclude:mythShown.map(m=>m.s).slice(-40)});
+    const fresh=(d.items||[]).filter(m=>m&&m.s&&typeof m.truth==='boolean'&&!mythUsed[m.s]).map(m=>({s:m.s,truth:m.truth,x:bold(m.x||'')})).slice(0,8);
+    box.innerHTML='';
+    if(fresh.length<2) throw new Error('Mr. Paul ran short on new ones. Try again.');
+    const w=addMythSet(fresh.length%2?fresh.slice(0,fresh.length-1):fresh); w.scrollIntoView({behavior:'smooth',block:'start'});
+  }catch(e){ box.innerHTML=`<p class="err">${esc(e.message)}</p>`; }
+  btn.disabled=false;
 }
 function guessMyth(i,g){
-  const m=MYTHS[i]; const c=$('myth'+i); if(c.dataset.done) return; c.dataset.done=1;
+  const m=mythShown[i]; const c=$('myth'+i); if(!m||c.dataset.done) return; c.dataset.done=1;
   const ok=g===m.truth; mythScore.done++; if(ok) mythScore.right++;
   c.querySelector('.actions').remove();
   c.querySelector('.result').innerHTML=`<div class="verdict ${m.truth?'ok':'no'}">${m.truth?'TRUTH':'MYTH'} ${ok?'· You got it!':'· Good try!'}</div><p>${m.x}</p>`;
   linkTerms(c);
-  $('mythScore').innerHTML=`<b>Score:</b> ${mythScore.right} of ${mythScore.done}`+(mythScore.done===MYTHS.length?` · ${mythScore.right>=6?'Brain expert!':'Now you know the brain truth!'}`:'');
+  const all=mythScore.done===mythShown.length;
+  $('mythScore').innerHTML=`<b>Score:</b> ${mythScore.right} of ${mythScore.done}`+(all?` · ${mythScore.right>=mythScore.done*0.75?'Brain expert!':'Now you know the brain truth!'}`:'');
 }
+
 
 /* ----- Try It Lab ----- */
 function renderLab(){
@@ -1107,6 +1236,9 @@ function renderLab(){
    <button class="tile" onclick="labReact()"><div class="ph" style="display:flex;align-items:center;justify-content:center;font-family:Fredoka;font-size:24px;background:#3E8E7E;color:#fff">CLICK!</div><span>Reaction Time</span></button>
    <button class="tile" onclick="labIllusion()"><div class="ph" style="display:flex;align-items:center;justify-content:center;font-family:Fredoka;font-size:24px;color:#8C6BB1">&lt;—&gt; &gt;—&lt;</div><span>Eye Trick</span></button>
   </div><div id="lab"></div>`;
+}
+function labSides(phys,ment){
+  return `<div class="halves" style="text-align:left"><div class="half phys ${mode==='physical'?'on':''}"><h4>Physical side</h4>${phys}</div><div class="half ment ${mode==='mental'?'on':''}"><h4>Mental side</h4>${ment}</div></div>`;
 }
 /* Stroop */
 const SCOLORS=[['RED','#D7263D'],['BLUE','#1F6FD1'],['GREEN','#2E9E5B'],['ORANGE','#E07A3F']];
@@ -1119,7 +1251,7 @@ function stroopNext(){
   if(stroop.i>=8){
     const avg=Math.round(stroop.times.reduce((a,b)=>a+b,0)/stroop.times.length);
     $('lab').innerHTML=`<div class="lab-stage"><h3>${stroop.right} of 8 right · about ${(avg/1000).toFixed(1)} seconds each</h3>
-     <p>Reading is so automatic that your brain reads the word before it names the color. Your <b>prefrontal cortex</b> has to step in and block the word, and that takes extra time. This is called the <b>Stroop effect</b>.</p><button class="btn" onclick="labStroop()">Try again</button> <button class="btn" onclick="copyForAI(this,'a brain experiment','lab')">Copy for another AI</button></div>`;
+     ${labSides('Reading is so automatic that your brain reads the word before it names the color. Your <b>prefrontal cortex</b> has to step in and block the word, and that takes extra time. This is called the <b>Stroop effect</b>.','This tests <b>focus</b>: ignoring a distraction and sticking to the goal. It is the same skill you use to keep working when your phone buzzes. Tired or stressed brains find it harder.')}<button class="btn" onclick="labStroop()">Try again</button> <button class="btn" onclick="copyForAI(this,'a brain experiment','lab')">Copy for another AI</button></div>`;
     linkTerms($('lab')); light(['prefrontal','occipital']); return;
   }
   const w=SCOLORS[Math.floor(Math.random()*4)]; let ink; do{ink=SCOLORS[Math.floor(Math.random()*4)];}while(ink===w);
@@ -1147,7 +1279,7 @@ function memScore(){
   if(!picked.length){$('memErr').textContent='Pick at least one word first.';return;}
   const right=picked.filter(w=>mem.show.includes(w)).length;
   $('lab').innerHTML=`<div class="lab-stage"><h3>You remembered ${right} of 6${picked.length>right?` (plus ${picked.length-right} that weren't there)`:''}</h3>
-   <p>Your <b>working memory</b> holds only a few items at once. To move words into long-term memory, your <b>hippocampus</b> helps save them. Tip: make a silly story linking the words, and you'll remember more!</p><button class="btn" onclick="labMemory()">Try again</button> <button class="btn" onclick="copyForAI(this,'a brain experiment','lab')">Copy for another AI</button></div>`;
+   ${labSides('Your <b>working memory</b> holds only a few items at once. To move words into long-term memory, your <b>hippocampus</b> helps save them.','Most people can hold about 4 to 7 things in mind at once. Linking the words into a silly story or picture adds meaning, and the mind remembers meaning far better than a list. Stress and poor sleep shrink how much you remember.')}<button class="btn" onclick="labMemory()">Try again</button> <button class="btn" onclick="copyForAI(this,'a brain experiment','lab')">Copy for another AI</button></div>`;
   linkTerms($('lab')); light(['prefrontal','hippocampus']);
 }
 /* Reaction */
@@ -1170,7 +1302,7 @@ function rxClick(){
     else{
       rx.state='done'; const avg=Math.round(rx.tries.reduce((a,c)=>a+c,0)/3);
       b.style.background='#3B2414'; b.textContent=`Average: ${avg} ms · Click to play again`;
-      b.insertAdjacentHTML('afterend',`<p>Most people react in about <b>200 to 300 milliseconds</b> (a quarter of a second). In that time, your <b>occipital lobe</b> sees green, your <b>frontal lobe</b> decides to click, and your <b>motor cortex</b> sends the signal down to your finger. The <b>cerebellum</b> keeps it smooth.</p><button class="btn small" onclick="copyForAI(this,'reaction time','lab')">Copy for another AI</button>`);
+      b.insertAdjacentHTML('afterend',`<p>Most people react in about <b>200 to 300 milliseconds</b> (a quarter of a second).</p>${labSides('In that time, your <b>occipital lobe</b> sees green, your <b>frontal lobe</b> decides to click, and your <b>motor cortex</b> sends the signal down to your finger. The <b>cerebellum</b> keeps it smooth.','Staying alert and ready is <b>attention</b> at work. Being tired, distracted or looking at a phone slows reactions, which is why texting while driving is so dangerous.')}<button class="btn small" onclick="copyForAI(this,'reaction time','lab')">Copy for another AI</button>`);
       linkTerms($('lab'));
       light(['occipital','frontal','cerebellum']);
     }
@@ -1193,7 +1325,7 @@ function labIllusion(){
 }
 function illuAns(){
   $('guides').style.display='';
-  $('illuR').innerHTML=`<p><b>They're exactly the same length!</b> The guide lines prove it. This is the <b>Müller-Lyer illusion</b>. Your <b>occipital lobe</b> doesn't just record what your eyes see. It makes quick guesses, using clues like the arrow shapes, and sometimes the guess is wrong.</p><button class="btn small" onclick="copyForAI(this,'the Müller-Lyer illusion','lab')">Copy for another AI</button>`;
+  $('illuR').innerHTML=`<p><b>They're exactly the same length!</b> The guide lines prove it. This is the <b>Müller-Lyer illusion</b>.</p>${labSides('Your <b>occipital lobe</b> does not just record what your eyes see. It makes quick guesses using clues like the arrow shapes, and sometimes the guess is wrong.','Your mind fills in gaps using expectations from experience. Even knowing the truth, you still see it. What you see is your brain\'s best guess, not a recording, which is also why two people can see the same event differently.')}<button class="btn small" onclick="copyForAI(this,'the Müller-Lyer illusion','lab')">Copy for another AI</button>`;
   linkTerms($('lab')); light(['occipital']);
 }
 
@@ -1207,16 +1339,19 @@ function renderAsk(){
    <div class="chips">${ASK_CHIPS.map(c=>`<button class="chip" onclick="$('askInput').value=this.textContent;askBrain()">${esc(c)}</button>`).join('')}</div>
    <div id="askErr" class="err"></div><div id="askBox"></div>`;
 }
-async function askBrain(extra){
-  let q=$('askInput').value.trim(); $('askErr').textContent='';
-  if(!q){$('askErr').textContent='Type a brain question first.';return;}
+async function askBrain(extra,ids){
+  ids=ids||{input:'askInput',err:'askErr',box:'askBox',prefix:'',note:'',empty:'Type a brain question first.'};
+  const own=ids.box==='momentBox';
+  let q=$(ids.input).value.trim(); $(ids.err).textContent='';
+  if(!q){$(ids.err).textContent=ids.empty;return;}
   if(extra) q=q+' ('+extra+')';
-  const box=$('askBox'); box.innerHTML=loadingHTML('Mr. Paul is lighting up the brain...'); clearLights();
+  q=ids.prefix+q+(ids.note?' '+ids.note:'');
+  const box=$(ids.box); box.innerHTML=loadingHTML('Mr. Paul is lighting up the brain...'); clearLights();
   try{
     const d=await callAPI({action:'ask',question:q});
     if(d.crisis){box.innerHTML=crisisHTML();return;}
     if(d.clarify){
-      box.innerHTML=`<div class="answer"><b>Mr. Paul asks:</b> ${esc(d.clarify)}</div><label class="lb" for="clarInput">Your answer</label><div class="row"><input type="text" id="clarInput"><button class="btn dark" onclick="askBrain($('clarInput').value)">Send</button></div>`;
+      box.innerHTML=`<div class="answer"><b>Mr. Paul asks:</b> ${esc(d.clarify)}</div><label class="lb" for="clarInput">Your answer</label><div class="row"><input type="text" id="clarInput"><button class="btn dark" onclick="${own?'ownMoment':'askBrain'}($('clarInput').value)">Send</button></div>`;
       return;
     }
     const o={title:d.title,steps:(d.steps||[]).map((s,i)=>({r:(d.regions||[])[i]||null,t:s.title,x:s.text})),coach:d.coachTip,life:d.lifespan,terms:d.terms,key:d.keyThing,phys:d.physicalSide,ment:d.mentalSide};
@@ -1224,9 +1359,10 @@ async function askBrain(extra){
     const im=d.closestMoment?`${d.closestMoment}-${level}.jpg`:'';
     box.innerHTML=(d.personal?`<div class="notice">This explains the general science. For anything about your own health, a doctor or counselor is the best person to ask.</div>`:'')+
       explainHTML(o,im||null)+
-      ((d.followups||[]).length?`<h3 class="sec-title">Curious about...</h3><div class="chips">${d.followups.map(f=>`<button class="chip" onclick="$('askInput').value=this.textContent;askBrain()">${esc(f)}</button>`).join('')}</div>`:'');
+      ((d.followups||[]).length?`<h3 class="sec-title">Curious about...</h3><div class="chips">${d.followups.map(f=>`<button class="chip" onclick="$('${ids.input}').value=this.textContent;${own?'ownMoment':'askBrain'}()">${esc(f)}</button>`).join('')}</div>`:'');
     if(!im) box.insertAdjacentHTML('afterbegin',`<div class="fallback" style="aspect-ratio:auto;min-height:120px;margin-bottom:10px"><div><small>Key thing to remember</small>${esc(d.keyThing||d.title)}</div></div>`);
     lightPath(o.steps); revealSteps(); linkTerms(box);
+    if(own) box.scrollIntoView({behavior:'smooth',block:'start'});
     say('Here is what happens in your brain. Tap a step to see its part glow!');
   }catch(e){box.innerHTML=`<p class="err">${esc(e.message)}</p>`;}
 }
@@ -1278,18 +1414,47 @@ function readText(){
   const t=$('roomBody').innerText.split('Ask a follow-up question')[0].replace(/\s+/g,' ').trim();
   return t.slice(0,4000);
 }
+/* Listen: reads sentence by sentence so New Voice can take over mid-way */
+let rd={parts:[],i:0,on:false}, voiceList=[], voiceIdx=0;
+function loadVoices(){
+  const all=('speechSynthesis' in window)?speechSynthesis.getVoices():[];
+  let en=all.filter(v=>/^en/i.test(v.lang));
+  const good=/natural|neural|google|samantha|daniel|karen|moira|tessa|serena|aria|jenny|guy|zira|david|alex|ava|allison|tom/i;
+  en.sort((a,b)=>(good.test(b.name)?1:0)-(good.test(a.name)?1:0));
+  const seen={}; voiceList=en.filter(v=>seen[v.name]?false:(seen[v.name]=1));
+}
+if('speechSynthesis' in window){ loadVoices(); speechSynthesis.onvoiceschanged=loadVoices; }
+function voiceLabel(v){ return v?v.name.replace(/Microsoft |Google |Online|\(Natural\)|-.*$/g,'').trim():'your device voice'; }
+function speakNext(){
+  if(!rd.on||rd.i>=rd.parts.length){ rd.on=false; return; }
+  const u=new SpeechSynthesisUtterance(rd.parts[rd.i]); u.rate=.98;
+  const v=voiceList[voiceIdx]; if(v){u.voice=v;u.lang=v.lang;}
+  u.onend=()=>{ if(rd.on&&!paused){ rd.i++; speakNext(); } };
+  speechSynthesis.speak(u);
+}
 function readAloud(){
-  if(!('speechSynthesis' in window)){say('Sorry, read-aloud isn\'t supported in this browser.');return;}
+  if(!('speechSynthesis' in window)){say('Sorry, listening isn\'t supported in this browser.');return;}
   if(!$('room').classList.contains('open')) return;
   speechSynthesis.cancel(); paused=false; $('pauseBtn').textContent='Pause';
-  const u=new SpeechSynthesisUtterance(readText()); u.rate=.98; speechSynthesis.speak(u);
+  if(!voiceList.length) loadVoices();
+  rd={parts:(readText().match(/[^.!?]+[.!?]*\s*/g)||[]).map(x=>x.trim()).filter(Boolean),i:0,on:true};
+  speakNext();
+}
+function newVoice(){
+  if(!('speechSynthesis' in window)){say('Sorry, listening isn\'t supported in this browser.');return;}
+  if(!voiceList.length) loadVoices();
+  if(voiceList.length<2){ say('This device only has one reading voice. Try another browser or device for more voices.'); return; }
+  voiceIdx=(voiceIdx+1)%voiceList.length;
+  say('New voice: '+voiceLabel(voiceList[voiceIdx])+'.');
+  if(rd.on||paused){ rd.on=true; paused=false; $('pauseBtn').textContent='Pause'; speechSynthesis.cancel(); setTimeout(speakNext,150); }
+  else readAloud();
 }
 function pauseRead(){
   if(!('speechSynthesis' in window)) return;
   if(!paused && speechSynthesis.speaking){speechSynthesis.pause();paused=true;$('pauseBtn').textContent='Resume';}
-  else if(paused){speechSynthesis.resume();paused=false;$('pauseBtn').textContent='Pause';}
+  else if(paused){paused=false;$('pauseBtn').textContent='Pause'; if(speechSynthesis.paused) speechSynthesis.resume(); else speakNext();}
 }
-function stopRead(){if('speechSynthesis' in window) speechSynthesis.cancel(); paused=false; if($('pauseBtn')) $('pauseBtn').textContent='Pause';}
+function stopRead(){rd.on=false; if('speechSynthesis' in window) speechSynthesis.cancel(); paused=false; if($('pauseBtn')) $('pauseBtn').textContent='Pause';}
 function restartRead(){stopRead();readAloud();}
 
 /* ================= START ================= */
