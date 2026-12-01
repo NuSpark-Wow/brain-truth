@@ -172,6 +172,8 @@ input[type=range]{width:100%;accent-color:var(--orange)}
 .pop h4{font-size:18px;margin-bottom:4px}
 .sidetag{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:1px 8px;margin-left:6px;vertical-align:2px}
 .sidetag.Physical{background:#FBE3D2;color:#8A3B12}.sidetag.Mental{background:#E7DDF6;color:#4A2F78}
+.morelinks{margin:10px 0;padding:10px 12px;background:var(--cream);border:2px dashed var(--line);border-radius:12px;font-size:15px}
+.morelinks a{color:#8A3B12;font-weight:700}
 .gloss p{margin:6px 0;padding-bottom:6px;border-bottom:1px dashed var(--line)}
 .mindbonus{display:none}
 .mental .mindbonus{display:inline-block}
@@ -184,6 +186,7 @@ footer b{color:var(--espresso)}
   .banner{grid-template-columns:repeat(4,1fr)}
   .roombar{grid-template-columns:repeat(3,1fr)}
   .steps,.g2,.agebox{grid-template-columns:1fr}
+  #roomBody > .grid{grid-template-columns:1fr !important}
   .g4,.life{grid-template-columns:repeat(2,1fr)}
   .drawer .who{grid-template-columns:1fr}
   .brand h1{font-size:26px}
@@ -604,6 +607,10 @@ const TERMS = {
  'psychotherapy':['Mental','The formal name for talk therapy with a trained professional.'],
  'diagnosis':['Mental','A professional\'s careful conclusion about a health condition, based on a full evaluation.'],
  'neurodivergent':['Mental','A term for brains that work differently from what\'s considered typical, such as with ADHD, autism or dyslexia.'],
+ 'somatosensory cortex':['Physical','The front strip of the parietal lobe that acts as a map of your body for touch, temperature and pain.','parietal'],
+ 'visual cortex':['Physical','The part of the occipital lobe that processes what your eyes see.','occipital'],
+ 'pituitary gland':['Physical','A pea-sized "master gland" under the brain that controls many other hormone glands.','hypothalamus'],
+ 'prosopagnosia':['Mental','"Face blindness": great difficulty recognizing faces.','temporal'],
  'neuroscience':['Physical','The science of how the brain and nervous system physically work.'],
  'psychology':['Mental','The science of the mind and behavior: thoughts, feelings and actions.'],
  'psychiatry':['Mental','The branch of medicine that diagnoses and treats mental illness.'],
@@ -611,6 +618,82 @@ const TERMS = {
  'mind':['Mental','What the brain produces: thoughts, feelings, memories and habits. The software.']
 };
 const TERM_ALIAS={'neurons':'neuron','synapses':'synapse','the doorway effect':'doorway effect','stroop':'stroop effect','müller-lyer':'müller-lyer illusion','default mode':'default mode network','reward system':'dopamine'};
+
+/* ===== longer, richer region content ===== */
+const RICH = {
+ frontal:{does:'The frontal lobe is the biggest lobe, filling the front of your skull behind your forehead and above your eyes. It holds the <b>motor cortex</b>, a strip along its back edge that sends "move!" signals to your muscles, and <b>Broca\'s area</b>, which helps you speak. It is wired to almost every other part of the brain, which is why scientists call it the brain\'s command center.',
+  mind:'This is where planning, problem-solving and decision-making happen. It helps you understand other people\'s feelings, follow rules, and shape your personality: how outgoing, careful or funny you are. When you set a goal and work toward it, your frontal lobe is running the show.',
+  life:['Deciding what to eat for dinner and planning the steps to make it','Raising your hand instead of shouting out the answer','Working through a tricky puzzle or math problem','Starting every movement, from waving hello to kicking a ball'],
+  facts:['In 1848, a railroad worker named Phineas Gage survived an iron rod passing through his frontal lobe. Friends said his personality changed so much he was "no longer Gage," which showed scientists this area shapes who we are.','The <b>motor cortex</b> controls the opposite side of your body. The left side of your brain moves your right hand.'],
+  healthy:'Sleep and exercise help it most. Even one night of poor sleep makes planning and focus harder.'},
+ prefrontal:{does:'The prefrontal cortex is the very front of the frontal lobe, right behind your forehead. It is one of the most connected areas of the brain, linked to memory, emotion and movement areas. It is the last part to finish developing, usually in the <b>mid-20s</b>, as its connections get coated in <b>myelin</b> and get faster.',
+  mind:'Think of it as the brain\'s CEO and brake pedal. It holds information in <b>working memory</b>, keeps you focused, helps you wait for something better later instead of grabbing something now, and stops impulses before they turn into actions. It also lets you imagine the future and ask, "What happens if I do this?"',
+  life:['Doing homework first, then games','Keeping a phone number in your head long enough to dial it','Staying calm instead of snapping when someone bugs you','Planning a trip, a budget or a birthday party'],
+  facts:['Stress, hunger and lack of sleep all weaken it for a while. That is why patience runs out faster when you are tired or hangry.','Its slow development is one big reason teens take more risks: the brakes are still being built while the reward system is already strong.'],
+  healthy:'It tires out after long focus. Short breaks, moving around and good sleep keep it sharp.'},
+ parietal:{does:'The parietal lobe sits at the top and back of your head. Its front strip, the <b>somatosensory cortex</b>, is a map of your whole body that receives touch, temperature, pressure and pain signals. Body parts with lots of nerves, like your fingertips and lips, get extra-large space on this map.',
+  mind:'It puts together where you are and where things are around you. It helps you judge distance, find your way, read maps, work with numbers and shapes, and know where your arms and legs are without looking. It blends touch, sight and sound into one picture of the world.',
+  life:['Finding the light switch in the dark','Catching a ball because you can judge where it will land','Reading a map or following directions','Knowing your foot is on the brake pedal without looking down'],
+  facts:['If you drew a person to match the brain\'s body map, called the "sensory homunculus," they would have giant hands and lips and a tiny body.','Your brain predicts the feeling of your own touch and turns it down. That is a big part of why you can\'t tickle yourself.'],
+  healthy:'Hands-on activities like building, drawing, playing an instrument or sports give this area great practice.'},
+ temporal:{does:'You have two temporal lobes, one on each side of your head, just above your ears. They hold the <b>auditory cortex</b> for hearing and language areas for understanding speech. Tucked inside are the <b>hippocampus</b> and <b>amygdala</b>, and a spot on the underside specializes in recognizing faces.',
+  mind:'This is where sounds turn into meaning. It lets you understand what people say, recognize a song after two notes, know a friend\'s voice on the phone, and spot a familiar face in a crowd. Working with the hippocampus, it also helps store memories of facts and events.',
+  life:['Understanding a friend\'s joke','Recognizing your favorite song from the first few notes','Spotting a familiar face across a busy room','Remembering what a word means'],
+  facts:['Some people have "face blindness," called <b>prosopagnosia</b>, where recognizing faces is very hard, even faces of family members.','The left side usually handles more of the meaning of words, while the right side picks up more of music and tone of voice.'],
+  healthy:'Protect your hearing. Loud music and noise can damage it, and good hearing keeps this area busy and engaged.'},
+ occipital:{does:'The occipital lobe sits at the very back of your head. It holds the <b>visual cortex</b>, which receives signals from your eyes through the optic nerves. Different areas inside it specialize in color, edges, shapes and motion.',
+  mind:'It turns light into the world you see. It doesn\'t just record like a camera. It makes fast guesses to fill in gaps, which is why optical illusions can fool you. It works with other areas to recognize objects, read words and judge movement.',
+  life:['Reading this sentence','Telling a ripe yellow banana from a green one','Noticing a ball flying toward you','Recognizing letters, signs and faces'],
+  facts:['Each eye has a blind spot where the optic nerve leaves, and your brain fills in the gap so you never notice it.','A bump to the back of the head can make you "see stars," because it jostles the visual cortex.'],
+  healthy:'Give your eyes screen breaks: every 20 minutes, look at something far away for about 20 seconds.'},
+ cerebellum:{does:'The cerebellum, Latin for "little brain," sits at the back, under the main brain. It is only about 10% of the brain\'s size but holds <b>more than half</b> of its nerve cells, packed into tight folds. It constantly compares what your body planned to do with what it is actually doing.',
+  mind:'It makes movement smooth, balanced and well-timed, and it stores practiced skills, so things you once had to think hard about become automatic. Scientists are finding it also helps with timing in thinking and language, not just movement.',
+  life:['Riding a bike without thinking about balance','Typing or texting quickly','Walking on uneven ground without falling','Dancing to a beat or playing an instrument'],
+  facts:['When you first learn to juggle or skate, you think about every move. With practice, the cerebellum takes over and it feels automatic.','It predicts your own movements, which is another reason you can\'t tickle yourself.'],
+  healthy:'Balance and coordination activities like dancing, sports, juggling or yoga give it a workout.'},
+ brainstem:{does:'The brainstem connects the brain to the spinal cord, like the stalk of a flower. It has three parts: the midbrain, the pons and the medulla. Nearly every message between your brain and body passes through it, and 10 of your 12 cranial nerves (for your eyes, face, mouth and more) connect here.',
+  mind:'It runs your autopilot: breathing, heartbeat, blood pressure, swallowing, coughing, and waking up or falling asleep. It also keeps you alert. You never have to think about any of it, which frees the rest of your brain for everything else.',
+  life:['Breathing all night while you sleep','Your heart speeding up when you run','Blinking when something flies toward your eyes','Sneezing, coughing and swallowing'],
+  facts:['You can hold your breath, but only for so long. Your brainstem notices carbon dioxide building up and makes you breathe again.','Hiccups, sneezes and yawns are all run by circuits in and around the brainstem.'],
+  healthy:'Slow breathing is one way you can "talk" to your autopilot. It helps calm your heart rate.'},
+ hippocampus:{does:'You have two, one deep inside each temporal lobe, each curled like a seahorse (that is where the name comes from). It is one of the few places where scientists have seen new nerve cells form in adults, though how much this happens in people is still debated.',
+  mind:'It turns today\'s experiences into long-term memories, especially facts and events, like what you did on your birthday. It also builds mental maps that help you find your way. During sleep, it replays the day and helps move memories into long-term storage.',
+  life:['Remembering what you had for breakfast','Learning the way to a new friend\'s house','Studying for a test and remembering it the next day','Recalling where you parked the car'],
+  facts:['London taxi drivers who memorized the city\'s maze of streets were found to have a bigger back part of the hippocampus.','Sleep is when it does its filing. Pulling an all-nighter before a test can actually hurt your memory.'],
+  healthy:'Exercise, sleep and learning new things are great for it. Long-term stress is hard on it.'},
+ amygdala:{does:'You have two, one deep inside each temporal lobe, each shaped like an almond. It is wired to the thalamus, hypothalamus, hippocampus and prefrontal cortex, so it can trigger body reactions in a flash and tag memories with emotion.',
+  mind:'It is your alarm system and emotion spotter. It detects possible danger in a split second, reads facial expressions, and adds emotional "weight" to experiences, which is why emotional moments are remembered so well. The prefrontal cortex can step in and calm it down.',
+  life:['Jumping at a loud bang before you know what it was','Feeling nervous before a big test','Remembering an exciting or scary day for years','Noticing right away when a friend looks upset'],
+  facts:['It can react to a frightened face even when the face flashes by too fast for you to consciously see it.','Naming a feeling out loud ("I feel nervous") can help calm it down. Scientists call this affect labeling.'],
+  healthy:'Slow breathing, naming your feelings and good sleep all help keep the alarm from going off too easily.'},
+ thalamus:{does:'The thalamus is an egg-shaped pair of structures in the middle of the brain, sitting on top of the brainstem. It is a hub with connections to almost every part of the brain\'s outer layer.',
+  mind:'It works like a switchboard and a filter, sending signals from your eyes, ears, skin and tongue to the right areas and helping decide what deserves your attention. It also helps control alertness and sleep, turning down outside signals as you drift off.',
+  life:['Sending what you see to the vision center','Tuning out background noise so you can hear a friend','Waking up when someone calls your name','Helping you fall asleep'],
+  facts:['Smell is the only sense that mostly skips the thalamus and goes more directly to memory and emotion areas. That may be why a smell can bring back a memory so fast.','During deep sleep, it helps block outside signals, which is why you can sleep through quiet sounds.'],
+  healthy:'A regular sleep schedule helps the thalamus and the rest of your sleep system work smoothly.'},
+ hypothalamus:{does:'The hypothalamus sits just below the thalamus, about the size of an almond and less than 1% of the brain\'s weight. It is connected to the <b>pituitary gland</b>, the "master gland" that controls many other hormone glands in the body.',
+  mind:'It keeps your body in balance. It tracks temperature, hunger, thirst and tiredness, and creates the feelings that make you act: eat, drink, sleep or cool down. It also helps launch the stress response and runs your body clock.',
+  life:['Making you sweat when you are hot and shiver when you are cold','Making you hungry at lunchtime','Making you thirsty after running','Making you sleepy at night'],
+  facts:['Your body clock is a tiny cluster of cells in the hypothalamus that responds to light. That is why bright screens at night can make it harder to fall asleep.','It works like a thermostat, keeping your body close to the same temperature whether it is hot or cold outside.'],
+  healthy:'Regular meals, enough water and a steady sleep schedule keep its balancing act easy.'}
+};
+Object.keys(RICH).forEach(k=>Object.assign(REGIONS[k],RICH[k]));
+
+const WOW = {
+ forgetting:'In experiments, people forgot more after walking through a doorway than after walking the same distance inside one room, even in virtual reality.',
+ brainfreeze:'Its science name is sphenopalatine ganglioneuralgia. Try saying that while your head hurts!',
+ shock:'The startle reflex kicks in within a tenth of a second, before you even know what you heard.',
+ thinking:'In studies, children who looked away while answering hard questions got more answers right than kids asked to keep eye contact.',
+ dejavu:'Surveys suggest roughly two out of three people have had déjà vu at least once.',
+ tongue:'In tip-of-the-tongue moments, people can often guess the first letter or the number of syllables of the missing word correctly.',
+ song:'Scientists call earworms "involuntary musical imagery," and most people get one at least once a week.',
+ yawn:'Even reading the word "yawn" can make you yawn. Did it work on you?',
+ daydream:'A Harvard study found people\'s minds wander almost half of the time they\'re awake.',
+ hangry:'"Hangry" was added to the Oxford English Dictionary in 2018.',
+ laugh:'People are about 30 times more likely to laugh when they\'re with others than when they\'re alone.',
+ butterflies:'Your gut has its own network of hundreds of millions of nerve cells, sometimes called the "second brain."'
+};
+MOMENTS.forEach(m=>{ if(WOW[m.id]) m.wow=WOW[m.id]; });
 
 const BANNER = ['brainfreeze-kid.jpg','forgetting-adult.jpg','shock-adult.jpg','thinking-kid.jpg','laugh-kid.jpg','butterflies-adult.jpg','yawn-adult.jpg','dejavu-kid.jpg'];
 const ROOMS = [
@@ -640,6 +723,12 @@ function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;',
 function bold(s){return esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');}
 function img(src,alt,cls,fallbackText){
   return `<img class="${cls}" src="${src}" alt="${esc(alt)}" data-fb="${esc(fallbackText||alt)}" onerror="imgFail(this)">`;
+}
+function moreLinks(q){
+  const enc=encodeURIComponent(q);
+  return `<div class="morelinks"><b>Learn even more:</b>
+    <a href="https://www.google.com/search?q=${enc}+site%3Abrainfacts.org" target="_blank" rel="noopener">BrainFacts.org</a> <span class="example">(from the Society for Neuroscience)</span>
+    &nbsp;·&nbsp; <a href="https://www.google.com/search?q=${enc}+site%3Akidshealth.org" target="_blank" rel="noopener">KidsHealth.org</a> <span class="example">(family-friendly)</span></div>`;
 }
 function imgFail(el){
   const d=document.createElement('div'); d.className='fallback';
@@ -740,6 +829,7 @@ function explainHTML(o,imgSrc){
    <div class="steps">${steps}</div>
    ${(o.phys||o.ment)?`<div class="halves"><div class="half phys ${mode==='physical'?'on':''}"><h4>Physical side</h4>${esc(o.phys)}</div><div class="half ment ${mode==='mental'?'on':''}"><h4>Mental side</h4>${esc(o.ment)}</div></div>`:''}
    <div class="keything">Key thing to remember: ${esc(o.key||o.keyThing||'')}</div>
+   ${o.wow?`<div class="keything" style="background:#FFE9A8">Wow...Who Knew? ${esc(o.wow)}</div>`:''}
    <h3 class="sec-title">At every age</h3>
    <div class="life">
      <div><h4>Baby & toddler (0–4)</h4>${esc(L.baby)}</div><div><h4>Kids & teens (5–17)</h4>${esc(L.kids)}</div>
@@ -747,6 +837,7 @@ function explainHTML(o,imgSrc){
    </div>
    <div class="coach"><b>Brain Coach tip:</b> ${esc(o.coach||o.coachTip||'')}</div>
    ${terms?`<div class="terms"><h4>Words to know</h4>${terms}</div>`:''}
+   ${moreLinks((o.title||'brain')+' brain')}
    <div class="actions">
      <button class="btn dark" onclick="goDeeper(this)">Go deeper (double length)</button>
      <button class="btn" onclick="copyForAI(this,currentTopic,'roomBody')">Copy for another AI</button>
@@ -846,7 +937,7 @@ function showTerm(k,anchor){
   const t=TERMS[k]; if(!t) return; const pop=$('pop');
   const nice=k.replace(/\b\w/g,c=>c.toUpperCase()).replace('Cbt','CBT').replace("Broca'S","Broca's");
   pop.innerHTML=`<h4>${esc(nice)}<span class="sidetag ${t[0]}">${t[0]}</span></h4><p style="margin:4px 0 8px">${esc(t[1])}</p>
-   <div class="actions" style="margin:0"><button class="btn small dark" onclick="learnMore('${k.replace(/'/g,"\\'")}',this)">Learn more</button><button class="btn small" onclick="closePop()">Close</button></div><div id="popMore"></div>`;
+   <div class="actions" style="margin:0"><button class="btn small dark" onclick="learnMore('${k.replace(/'/g,"\\'")}',this)">Learn more</button><button class="btn small" onclick="closePop()">Close</button></div><div id="popMore"></div><p style="margin:8px 0 0;font-size:13px"><a href="https://www.google.com/search?q=${encodeURIComponent(k)}+brain+site%3Abrainfacts.org" target="_blank" rel="noopener" style="color:#8A3B12;font-weight:700">Learn even more on BrainFacts.org</a></p>`;
   const r=anchor.getBoundingClientRect(); pop.classList.add('open');
   const w=Math.min(340,window.innerWidth-20); let left=Math.min(Math.max(10,r.left),window.innerWidth-w-10);
   let top=r.bottom+8; if(top+220>window.innerHeight) top=Math.max(10,r.top-230);
@@ -890,9 +981,10 @@ function showMoment(id){
 /* ----- Brain Map + Animal Brains ----- */
 function renderMap(){
   $('roomBody').innerHTML=`
-   <div class="grid g2">
+   <div class="grid" style="grid-template-columns:1.25fr 1fr">
      <div class="card mapinfo" id="mapInfo"><h3>Tap a part</h3><p>Tap any colored part on the brain above, or pick one here. The dashed ones are deep inside, shown as if you could see through.</p></div>
-     <div>${Object.entries(REGIONS).map(([k,r])=>`<button class="chip" onclick="showRegion('${k}')"><span class="swatch" style="background:${r.color}"></span>${r.name}</button>`).join(' ')}</div>
+     <div>${Object.entries(REGIONS).map(([k,r])=>`<button class="chip" onclick="showRegion('${k}')"><span class="swatch" style="background:${r.color}"></span>${r.name}</button>`).join(' ')}
+       <div id="related" style="margin-top:14px"></div></div>
    </div>
    <div style="margin-top:16px"><button class="btn small" id="animalToggle" onclick="toggleAnimals()">Bonus: Animal Brains</button></div>
    <div id="animalPanel" style="display:none;margin-top:10px" class="card">
@@ -907,16 +999,32 @@ function showRegion(id){
   clearLights(); light([id]);
   const box=$('mapInfo'); if(!box) return;
   box.innerHTML=`<h3><span class="swatch" style="background:${r.color}"></span>${r.name}${r.deep?' <span class="tag">deep inside</span>':''}</h3>
-   <div class="halves">
+   <div class="halves" style="grid-template-columns:1fr">
      <div class="half phys ${mode==='physical'?'on':''}"><h4>The physical part</h4>${r.does}</div>
      <div class="half ment ${mode==='mental'?'on':''}"><h4>What it does for your mind: ${r.label}</h4>${r.mind}</div>
    </div>
-   <p><b>In everyday life:</b> ${r.life}</p><div class="keything" style="margin:8px 0">Wow...Who Knew? ${r.fact}</div>
-   <button class="btn small" onclick="copyForAI(this,'the ${r.name.replace(/'/g,'')}','mapInfo')">Copy for another AI</button>`;
+   <h4 style="margin:10px 0 4px">In everyday life</h4><ul style="margin:0 0 8px">${(r.life instanceof Array?r.life:[r.life]).map(x=>`<li>${x}</li>`).join('')}</ul>
+   ${(r.facts||[r.fact]).map(f=>`<div class="keything" style="margin:8px 0">Wow...Who Knew? ${f}</div>`).join('')}
+   ${r.healthy?`<div class="coach" style="margin:8px 0"><b>Keep it healthy:</b> ${r.healthy}</div>`:''}
+   ${moreLinks(r.name+' brain')}
+   <div class="actions" style="margin:0"><button class="btn small dark" onclick="regionMore('${id}',this)">Go deeper (double length)</button>
+   <button class="btn small" onclick="copyForAI(this,'the ${r.name.replace(/'/g,'')}','mapInfo')">Copy for another AI</button></div><div id="regionMoreBox"></div>`;
   linkTerms(box);
+  const rel=MOMENTS.filter(m=>m.steps.some(st=>st.r===id||(id==='frontal'&&st.r==='prefrontal'))).slice(0,4);
+  $('related').innerHTML=rel.length?`<h3 class="sec-title" style="margin-top:0">See it in action</h3><p class="example">Moments where the ${r.name} does the work. Tap one to watch it light up.</p>
+    <div class="grid g2">${rel.map(m=>`<button class="tile" onclick="openRoom('watch');showMoment('${m.id}')">${img(`${m.id}-${level}.jpg`,m.title,'',m.title)}<span>${esc(m.title)}</span></button>`).join('')}${rel.length%2?`<button class="tile" onclick="openRoom('ask');$('askInput').value='What does the ${r.name} do in everyday life?'"><div class="ph" style="display:flex;align-items:center;justify-content:center;text-align:center;padding:10px;font-family:Fredoka;font-size:20px;color:#3B2414">Ask the Brain about the ${r.name}</div><span>Ask your own question</span></button>`:''}</div>`
+    :`<h3 class="sec-title" style="margin-top:0">See it in action</h3><p>Try <b>Ask the Brain</b> with a question about the ${r.name}.</p>`;
   say(r.name+(mode==='mental'?' helps with '+r.label.toLowerCase()+'. ':'! ')+(mode==='mental'?r.mind:r.does.replace(/<[^>]+>/g,'')));
 }
 
+async function regionMore(id,btn){
+  const r=REGIONS[id]; btn.disabled=true; const box=$('regionMoreBox'); box.innerHTML=loadingHTML('Mr. Paul is digging deeper into the '+r.name+'...');
+  const ctx=`${r.name}. Physical: ${r.does.replace(/<[^>]+>/g,'')} Mental (${r.label}): ${r.mind} Everyday life: ${(r.life||[]).join('; ')}`;
+  try{ const d=await callAPI({action:'deeper',context:ctx});
+    box.innerHTML=`<div class="card" style="margin-top:10px">${(d.sections||[]).map(x=>`<h4 style="margin-top:8px">${esc(x.heading)}</h4><p>${bold(x.text)}</p>`).join('')}${d.funFact?`<div class="keything">Wow...Who Knew? ${bold(d.funFact)}</div>`:''}</div>`; linkTerms(box);
+  }catch(e){box.innerHTML=`<p class="err">${esc(e.message)}</p>`;}
+  btn.disabled=false;
+}
 async function animalReport(){
   const a=$('animalInput').value.trim(); $('animalErr').textContent='';
   if(!a){$('animalErr').textContent='Type an animal first.';return;}
