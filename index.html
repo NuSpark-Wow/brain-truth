@@ -1,0 +1,945 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Brain Truth | Learn...Wow!</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --honey:#F6C445; --honey-dark:#E0A92A; --espresso:#3B2414; --panel:#2A1A10; --panel2:#3A2618;
+  --cream:#FFF6DC; --cream2:#FFFBEF; --orange:#E07A3F; --teal:#3E8E7E; --violet:#8C6BB1;
+  --text:#3B2414; --muted:#6E5240; --line:#EAD9B0;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Nunito',system-ui,sans-serif;color:var(--text);background:var(--cream);line-height:1.6}
+h1,h2,h3,h4{font-family:'Fredoka',sans-serif;font-weight:600;margin:0}
+button{font-family:inherit;cursor:pointer}
+b,strong{font-weight:700}
+.wrap{max-width:1100px;margin:0 auto;padding:16px}
+
+/* header */
+.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;background:var(--honey);border-radius:18px;padding:14px 18px}
+.brand h1{font-size:32px;color:var(--espresso);line-height:1.1}
+.brand p{margin:2px 0 0;color:#5C3A1E;font-weight:600}
+.top-right{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.levels{display:flex;background:var(--cream);border-radius:999px;padding:4px}
+.levels button{border:0;background:transparent;padding:8px 14px;border-radius:999px;font-weight:700;color:var(--espresso)}
+.levels button.on{background:var(--espresso);color:var(--honey)}
+.btn{border:2px solid var(--espresso);background:var(--cream);color:var(--espresso);padding:8px 14px;border-radius:12px;font-weight:700}
+.btn:hover{background:#fff}
+.btn.dark{background:var(--espresso);color:var(--honey)}
+.btn.dark:hover{background:#4d3020}
+.btn.small{padding:6px 10px;font-size:14px}
+
+/* banner */
+.banner{display:grid;grid-template-columns:repeat(8,1fr);gap:8px;margin:14px 0}
+.banner img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:10px;border:2px solid var(--honey);background:var(--panel2)}
+
+/* host */
+.host{display:flex;align-items:center;gap:12px;margin:6px 0 12px}
+.host .face{width:52px;height:52px;border-radius:50%;background:var(--espresso);color:var(--honey);display:flex;align-items:center;justify-content:center;font-family:'Fredoka';font-size:18px;flex-shrink:0}
+.bubble{background:#fff;border:2px solid var(--line);border-radius:16px;padding:10px 14px;font-weight:600;position:relative}
+.bubble:before{content:"";position:absolute;left:-10px;top:16px;border:8px solid transparent;border-right-color:var(--line)}
+
+/* brain panel */
+.brainpanel{background:var(--panel);border-radius:20px;padding:12px 12px 16px;position:relative}
+.brainpanel svg{width:100%;height:auto;display:block}
+.brain-tools{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center;margin-bottom:4px}
+.brain-tools .hint{color:#E8D3A0;font-size:14px}
+.brain-tools .btn{background:transparent;color:var(--honey);border-color:var(--honey)}
+.region{opacity:.62;transition:opacity .3s, filter .3s;cursor:pointer}
+.region:hover{opacity:.85}
+.region.lit{opacity:1;filter:brightness(1.18) drop-shadow(0 0 8px rgba(255,240,190,.85));animation:glow 1.6s ease-in-out infinite}
+@keyframes glow{50%{filter:brightness(1.35) drop-shadow(0 0 14px rgba(255,240,190,1))}}
+.deep{stroke:#FFF6DC;stroke-width:1.5;stroke-dasharray:4 3}
+.fold{fill:none;stroke:rgba(42,26,16,.38);stroke-width:2.2;stroke-linecap:round}
+.sulcus{fill:none;stroke:rgba(42,26,16,.65);stroke-width:3.2;stroke-linecap:round}
+.rlabel{font:700 13px 'Nunito';fill:#FFF6DC;paint-order:stroke;stroke:#2A1A10;stroke-width:4px;pointer-events:none}
+.labels-off .rlabel{display:none}
+.spot{cursor:pointer}
+.spot circle.core{fill:var(--honey);stroke:#fff;stroke-width:2}
+.spot circle.ring{fill:none;stroke:var(--honey);stroke-width:2;animation:ring 2s ease-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes ring{0%{transform:scale(1);opacity:.9}100%{transform:scale(2.4);opacity:0}}
+.spot text{font:700 14px 'Fredoka';fill:#2A1A10}
+.spot rect{fill:var(--honey)}
+.spot:hover rect,.spot:focus rect{fill:#fff}
+.spot:focus{outline:none}
+.sigline{fill:none;stroke:#fff;stroke-width:3;stroke-dasharray:8 7;animation:flow 1s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-30}}
+.signum circle{fill:var(--orange);stroke:#fff;stroke-width:2}
+.signum text{font:700 13px 'Fredoka';fill:#fff}
+.roombar{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-top:10px}
+.roombar button{background:var(--panel2);color:var(--cream);border:2px solid #5a3d28;border-radius:12px;padding:10px 6px;font-weight:700;font-size:14px}
+.roombar button.on,.roombar button:hover{background:var(--honey);color:var(--espresso);border-color:var(--honey)}
+
+/* room */
+.room{background:var(--cream2);border:2px solid var(--line);border-radius:20px;margin-top:16px;padding:18px;display:none}
+.room.open{display:block}
+.roomhead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;border-bottom:2px dashed var(--line);padding-bottom:12px;margin-bottom:14px}
+.roomhead h2{font-size:26px}
+.controls{display:flex;flex-wrap:wrap;gap:6px}
+.grid{display:grid;gap:12px}
+.g2{grid-template-columns:repeat(2,1fr)}.g4{grid-template-columns:repeat(4,1fr)}
+.tile{background:#fff;border:2px solid var(--line);border-radius:14px;overflow:hidden;text-align:left;padding:0;color:var(--text)}
+.tile:hover{border-color:var(--honey-dark);transform:translateY(-2px)}
+.tile img,.tile .ph{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;background:var(--honey)}
+.tile span{display:block;padding:8px 10px;font-weight:700;font-size:15px}
+.card{background:#fff;border:2px solid var(--line);border-radius:14px;padding:14px}
+.scene{width:100%;border-radius:16px;border:3px solid var(--honey);display:block;aspect-ratio:16/9;object-fit:cover}
+.fallback{aspect-ratio:16/9;border-radius:16px;background:var(--honey);display:flex;align-items:center;justify-content:center;text-align:center;padding:20px;font-family:'Fredoka';font-size:22px;color:var(--espresso)}
+.fallback small{display:block;font-family:'Nunito';font-size:14px;margin-bottom:6px}
+.steps{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:14px 0}
+.step{background:#fff;border:2px solid var(--line);border-radius:14px;padding:12px;opacity:0;transform:translateY(8px);transition:all .4s;cursor:pointer}
+.step.show{opacity:1;transform:none}
+.step:hover{border-color:var(--orange)}
+.step .n{display:inline-flex;width:26px;height:26px;border-radius:50%;background:var(--orange);color:#fff;align-items:center;justify-content:center;font-family:'Fredoka';margin-right:6px}
+.step h4{display:inline;font-size:17px}
+.step p{margin:6px 0 0}
+.tag{display:inline-block;font-size:12px;font-weight:700;background:var(--cream);border:1px solid var(--line);border-radius:999px;padding:1px 8px;margin-top:6px;color:var(--muted)}
+.life{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.life div{background:#fff;border:2px solid var(--line);border-radius:12px;padding:10px;font-size:15px}
+.life h4{font-size:15px;color:var(--teal)}
+.coach{background:var(--espresso);color:var(--cream);border-radius:14px;padding:12px 14px;margin:14px 0}
+.coach b{color:var(--honey)}
+.terms{background:var(--cream);border:2px solid var(--line);border-radius:14px;padding:12px 14px}
+.terms p{margin:4px 0}
+.keything{background:var(--honey);border-radius:14px;padding:12px 14px;font-weight:700;margin:14px 0}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.sec-title{font-size:20px;margin:18px 0 8px}
+label.lb{font-weight:700;display:block;margin-bottom:2px}
+.example{font-size:14px;color:var(--muted);margin:0 0 6px}
+input[type=text],textarea{width:100%;font:inherit;padding:10px 12px;border:2px solid var(--line);border-radius:12px;background:#fff;color:var(--text)}
+input[type=text]:focus,textarea:focus{outline:none;border-color:var(--honey-dark)}
+.row{display:flex;gap:8px;align-items:flex-start}
+.row input{flex:1}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.chip{border:2px solid var(--line);background:#fff;border-radius:999px;padding:5px 12px;font-weight:600;font-size:14px;color:var(--text)}
+.chip:hover{border-color:var(--honey-dark);background:var(--cream)}
+.err{color:#B3261E;font-weight:700;font-size:14px;margin:6px 0}
+.loading{display:flex;align-items:center;gap:10px;font-weight:700;color:var(--muted);margin:12px 0}
+.dots span{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--orange);margin:0 2px;animation:bounce 1s infinite}
+.dots span:nth-child(2){animation-delay:.15s}.dots span:nth-child(3){animation-delay:.3s}
+@keyframes bounce{50%{transform:translateY(-7px)}}
+.answer{background:#fff;border-left:5px solid var(--teal);border-radius:0;padding:10px 14px;margin:10px 0}
+.notice{background:#FDECEA;border:2px solid #F3B8B3;border-radius:14px;padding:12px 14px;font-weight:600}
+.mapinfo{min-height:120px}
+.mapinfo h3{font-size:22px}
+.swatch{display:inline-block;width:14px;height:14px;border-radius:4px;margin-right:6px;vertical-align:-2px}
+.agebox{display:grid;grid-template-columns:1.2fr 1fr;gap:14px;align-items:center}
+.agelabels{display:grid;grid-template-columns:repeat(4,1fr);font-weight:700;font-size:14px;text-align:center;margin-top:4px}
+input[type=range]{width:100%;accent-color:var(--orange)}
+.minibrain{background:var(--panel);border-radius:16px;padding:10px}
+.myth .verdict{font-family:'Fredoka';font-size:20px;margin-top:8px}
+.myth .verdict.ok{color:var(--teal)} .myth .verdict.no{color:#B3261E}
+.lab-stage{background:#fff;border:2px solid var(--line);border-radius:14px;padding:16px;margin-top:12px;text-align:center}
+.stroop-word{font-family:'Fredoka';font-size:54px;margin:10px 0}
+.react{height:180px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-family:'Fredoka';font-size:26px;color:#fff;cursor:pointer;user-select:none}
+.memgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}
+.memgrid label{border:2px solid var(--line);border-radius:10px;padding:8px;font-weight:700;cursor:pointer;background:#fff}
+.memgrid input{margin-right:6px}
+
+/* drawer */
+.drawer{position:fixed;top:0;right:-560px;width:min(540px,100%);height:100%;background:var(--cream2);box-shadow:-8px 0 30px rgba(0,0,0,.25);transition:right .35s;z-index:50;overflow-y:auto;padding:18px}
+.drawer.open{right:0}
+.drawer .who{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.who .card h4{font-size:17px;color:var(--espresso)}
+.who .card p{margin:4px 0;font-size:14px}
+.pill{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:2px 8px}
+.pill.yes{background:#D8F0E9;color:#0F5F4F}.pill.no{background:#F7E3D8;color:#8A3B12}.pill.some{background:#FFF0C2;color:#7A5A00}
+.crisis{background:var(--espresso);color:var(--cream);border-radius:14px;padding:12px 14px;margin-top:16px}
+.crisis b{color:var(--honey)}
+.shade{position:fixed;inset:0;background:rgba(0,0,0,.35);display:none;z-index:40}
+.shade.open{display:block}
+
+footer{font-size:14px;color:var(--muted);text-align:center;margin:20px 0 6px}
+footer b{color:var(--espresso)}
+.sr{position:absolute;left:-9999px}
+
+@media(max-width:820px){
+  .banner{grid-template-columns:repeat(4,1fr)}
+  .roombar{grid-template-columns:repeat(3,1fr)}
+  .steps,.g2,.agebox{grid-template-columns:1fr}
+  .g4,.life{grid-template-columns:repeat(2,1fr)}
+  .drawer .who{grid-template-columns:1fr}
+  .brand h1{font-size:26px}
+  .spotlabels-hide .spot text,.spotlabels-hide .spot rect{display:none}
+}
+</style>
+</head>
+<body>
+<div class="wrap" id="top">
+
+  <header class="top">
+    <div class="brand">
+      <h1>The Brain Truth</h1>
+      <p>Why your brain does what it does, from baby to older</p>
+    </div>
+    <div class="top-right">
+      <div class="levels" role="group" aria-label="Choose a level">
+        <button id="lvKid" class="on" onclick="setLevel('kid')">Ages 10–17</button>
+        <button id="lvAdult" onclick="setLevel('adult')">Adults</button>
+      </div>
+      <button class="btn dark" onclick="openWho()">Who's Who of the Mind</button>
+    </div>
+  </header>
+
+  <div class="banner" id="banner"></div>
+
+  <div class="host">
+    <div class="face" aria-hidden="true">Mr.P</div>
+    <div class="bubble" id="hostSay">Hi, I'm Mr. Paul! Tap a glowing spot on the brain to explore. Every spot opens a different room.</div>
+  </div>
+
+  <section class="brainpanel" aria-label="Interactive brain">
+    <div class="brain-tools">
+      <span class="hint">Tap any colored part to learn what it does</span>
+      <span>
+        <button class="btn small" id="lblBtn" onclick="toggleLabels()">Hide labels</button>
+        <button class="btn small" onclick="clearLights()">Clear lights</button>
+      </span>
+    </div>
+    <svg id="brain" viewBox="0 0 800 520" role="img" aria-label="Side view of the human brain with colored parts and glowing room spots">
+      <defs>
+        <path id="outlinePath" d="M150,300 C118,232 138,142 228,94 C300,58 398,48 482,60 C584,76 662,128 692,208 C712,264 702,322 668,352 C642,376 608,382 584,372 C560,394 520,400 490,392 C450,410 398,412 358,400 C318,390 290,368 258,372 C212,378 172,352 150,300 Z"/>
+        <clipPath id="brainClip"><use href="#outlinePath"/></clipPath>
+      </defs>
+      <!-- brainstem and cerebellum sit behind -->
+      <path class="region" data-id="brainstem" fill="#A07855" d="M500,355 L562,355 L574,492 Q546,510 516,492 Z"/>
+      <g class="region" data-id="cerebellum">
+        <ellipse cx="602" cy="392" rx="88" ry="48" fill="#C9A27A"/>
+        <path class="fold" d="M528,380 Q600,360 676,384 M524,398 Q600,380 684,402 M532,414 Q602,398 672,418 M548,428 Q604,416 656,430"/>
+      </g>
+      <g clip-path="url(#brainClip)">
+        <polygon class="region" data-id="frontal" fill="#E07A3F" points="0,0 420,0 360,240 250,330 230,520 0,520"/>
+        <ellipse class="region" data-id="prefrontal" fill="#F29B62" cx="190" cy="215" rx="72" ry="92"/>
+        <polygon class="region" data-id="parietal" fill="#F6C445" points="420,0 640,0 610,250 480,262 360,240"/>
+        <polygon class="region" data-id="occipital" fill="#8C6BB1" points="640,0 800,0 800,520 600,520 610,250"/>
+        <polygon class="region" data-id="temporal" fill="#3E8E7E" points="250,330 360,240 480,262 610,250 600,520 230,520"/>
+        <path class="fold" d="M175,250 q25,-30 50,-5 t50,-10 M200,120 q30,25 60,5 t55,10 M262,200 q20,-25 45,-5 t45,0 M300,108 q25,20 50,0 M332,172 q20,25 45,5 M452,92 q25,20 50,0 t50,5 M470,162 q25,-20 50,0 t45,5 M560,182 q20,25 45,5 M612,122 q20,20 40,0 M640,282 q20,-20 40,0 M300,322 q30,-15 55,5 t50,0 M382,372 q25,-15 50,0 t45,0 M520,330 q20,-15 40,0 M180,300 q20,-15 40,5"/>
+        <path class="sulcus" d="M420,58 Q400,150 360,240"/>
+        <path class="sulcus" d="M250,330 Q360,280 480,262"/>
+      </g>
+      <use href="#outlinePath" fill="none" stroke="#FFF6DC" stroke-width="3"/>
+      <!-- deep structures (see-through view) -->
+      <g id="deep">
+        <path d="M330,205 Q450,150 565,212" fill="none" stroke="#FFF6DC" stroke-opacity=".45" stroke-width="10" stroke-linecap="round"/>
+        <ellipse class="region deep" data-id="thalamus" fill="#B79CFF" cx="470" cy="245" rx="34" ry="22"/>
+        <circle class="region deep" data-id="hypothalamus" fill="#FFD27F" cx="420" cy="290" r="13"/>
+        <ellipse class="region deep" data-id="hippocampus" fill="#5FD0B8" cx="458" cy="318" rx="52" ry="13" transform="rotate(-16 458 318)"/>
+        <circle class="region deep" data-id="amygdala" fill="#E25D5D" cx="394" cy="332" r="13"/>
+      </g>
+      <g id="labels">
+        <text class="rlabel" x="250" y="150">Frontal lobe</text>
+        <text class="rlabel" x="130" y="268">Prefrontal cortex</text>
+        <text class="rlabel" x="480" y="115">Parietal lobe</text>
+        <text class="rlabel" x="300" y="372">Temporal lobe</text>
+        <text class="rlabel" x="626" y="215">Occipital lobe</text>
+        <text class="rlabel" x="560" y="452">Cerebellum</text>
+        <text class="rlabel" x="580" y="500">Brainstem</text>
+        <text class="rlabel" x="508" y="240">Thalamus</text>
+        <text class="rlabel" x="340" y="296">Hypothalamus</text>
+        <text class="rlabel" x="490" y="345">Hippocampus</text>
+        <text class="rlabel" x="326" y="350">Amygdala</text>
+      </g>
+      <g id="signal"></g>
+      <g id="spots"></g>
+    </svg>
+    <div class="roombar" id="roombar"></div>
+  </section>
+
+  <section class="room" id="room" aria-live="polite">
+    <div class="roomhead">
+      <h2 id="roomTitle">Room</h2>
+      <div class="controls">
+        <button class="btn small" onclick="readAloud()">Read to me</button>
+        <button class="btn small" id="pauseBtn" onclick="pauseRead()">Pause</button>
+        <button class="btn small" onclick="stopRead()">Stop</button>
+        <button class="btn small" onclick="restartRead()">Restart</button>
+        <button class="btn small" onclick="closeRoom()">Close</button>
+        <button class="btn small dark" onclick="backToStart()">Back to Start</button>
+      </div>
+    </div>
+    <div id="roomBody"></div>
+  </section>
+
+  <footer>
+    <b>The Brain Truth</b> teaches how the brain works. It doesn't diagnose anything. For health questions, talk with a doctor or counselor.<br>
+    If you or someone you know is struggling, call or text <b>988</b> (Suicide &amp; Crisis Lifeline, US).<br>
+    A Learn...Wow! experience from NuSpark Publishing.
+  </footer>
+</div>
+
+<div class="shade" id="shade" onclick="closeWho()"></div>
+<aside class="drawer" id="drawer" aria-label="Who's Who of the Mind">
+  <div class="roomhead">
+    <h2>Who's Who of the Mind</h2>
+    <button class="btn small" onclick="closeWho()">Close</button>
+  </div>
+  <div id="whoBody"></div>
+</aside>
+
+<script>
+/* ================= DATA ================= */
+const REGIONS = {
+  frontal:{name:'Frontal lobe',color:'#E07A3F',c:[300,150],
+    does:'The <b>boss of planning and moving</b>. It helps you make decisions, solve problems, control your movements and shape your personality.',
+    life:'Choosing what to say, planning your day, or deciding to raise your hand in class.',
+    fact:'The strip along its back edge, the <b>motor cortex</b>, controls movement on the opposite side of your body.'},
+  prefrontal:{name:'Prefrontal cortex',color:'#F29B62',c:[190,215],
+    does:'The very front of the frontal lobe, right behind your forehead. It is your brain\'s <b>brakes and planner</b>: patience, focus and thinking before you act.',
+    life:'Waiting your turn, finishing homework before games, or not saying the first thing that pops into your head.',
+    fact:'It is the last part of the brain to finish developing, usually in the <b>mid-20s</b>.'},
+  parietal:{name:'Parietal lobe',color:'#F6C445',c:[520,140],
+    does:'Your <b>body map and sense of touch</b>. It handles touch, temperature, pain and where your body is in space.',
+    life:'Finding the light switch in the dark, or knowing your foot is on the brake without looking.',
+    fact:'Body parts with lots of nerves, like your lips and fingertips, get extra-large space on this brain map.'},
+  temporal:{name:'Temporal lobe',color:'#3E8E7E',c:[420,350],
+    does:'<b>Hearing, language and memory</b>. It sits just above your ears.',
+    life:'Understanding what a friend says, recognizing a song, or remembering a face.',
+    fact:'A special spot on its underside helps you <b>recognize faces</b> in a split second.'},
+  occipital:{name:'Occipital lobe',color:'#8C6BB1',c:[662,255],
+    does:'Your <b>vision center</b> at the back of your head. It turns signals from your eyes into the pictures you see.',
+    life:'Reading this sentence, spotting a friend in a crowd, or seeing colors.',
+    fact:'You see with the back of your head, the spot in your brain farthest from your eyes!'},
+  cerebellum:{name:'Cerebellum',color:'#C9A27A',c:[602,395],
+    does:'The <b>balance and coordination coach</b>. It fine-tunes movement and timing.',
+    life:'Riding a bike, catching a ball, typing or dancing without falling over.',
+    fact:'It is only about 10% of the brain\'s size but holds <b>more than half</b> of its nerve cells.'},
+  brainstem:{name:'Brainstem',color:'#A07855',c:[537,440],
+    does:'Your <b>autopilot</b>. It runs breathing, heartbeat, swallowing and sleep, and connects the brain to the spinal cord.',
+    life:'Breathing while you sleep, blinking, and your heart speeding up when you run.',
+    fact:'It keeps working all night long, even when the rest of you is fast asleep.'},
+  hippocampus:{name:'Hippocampus',color:'#5FD0B8',c:[458,318],deep:true,
+    does:'The <b>memory maker</b>, deep inside. It saves new memories and helps with directions. It is shaped like a seahorse.',
+    life:'Remembering what you had for breakfast, or how to get to a friend\'s house.',
+    fact:'Its name comes from the Greek word for <b>seahorse</b>. Studies found London taxi drivers who memorized the city\'s streets had a bigger back part of the hippocampus.'},
+  amygdala:{name:'Amygdala',color:'#E25D5D',c:[394,332],deep:true,
+    does:'The <b>alarm system</b>, deep inside. It spots danger and handles fear and strong feelings.',
+    life:'Jumping at a loud bang, or feeling nervous before a big test.',
+    fact:'Its name comes from the Greek word for <b>almond</b>, because of its shape. You have two, one on each side.'},
+  thalamus:{name:'Thalamus',color:'#B79CFF',c:[470,245],deep:true,
+    does:'The <b>relay station</b>, deep inside. It passes signals from your senses to the right parts of the brain.',
+    life:'Sending what you see to the vision center and what you hear to the hearing center.',
+    fact:'<b>Smell</b> is the only sense that mostly skips the thalamus and goes more directly to memory and emotion areas.'},
+  hypothalamus:{name:'Hypothalamus',color:'#FFD27F',c:[420,290],deep:true,
+    does:'The <b>thermostat and control center</b>, deep inside. It manages body temperature, hunger, thirst, sleep and many hormones.',
+    life:'Making you sweat when you are hot, or feel hungry at lunchtime.',
+    fact:'It is tiny, but it tells your body when to feel thirsty, hungry or sleepy.'}
+};
+
+const MOMENTS = [
+ {id:'forgetting',title:'Forgetting why you walked in',q:'Why do I forget why I walked into a room?',
+  steps:[{r:'prefrontal',t:'Plan in hand',x:'Your prefrontal cortex holds the plan ("get my charger") in working memory, your brain\'s sticky note. It only holds it for a short time.'},
+   {r:'occipital',t:'New scene',x:'You walk through a doorway and your eyes send a whole new room to your vision center. Your brain treats the doorway like the end of a chapter.'},
+   {r:'hippocampus',t:'Chapter filed',x:'Your hippocampus files the old "scene" away, and the plan can get filed with it. Scientists call this the doorway effect.'},
+   {r:'hippocampus',t:'Go back',x:'Walking back to the first room often brings the thought right back, because the old scene is a clue to the memory.'}],
+  coach:'Say your goal out loud, or picture the thing you need, before you walk into the next room.',
+  life:{baby:'Babies under about 8 months act as if things out of sight are gone. Holding a thought in mind is a skill that grows.',kids:'Working memory keeps getting stronger all the way through the teen years.',adults:'Adults have strong working memory, but juggling too many things at once overloads it.',older:'Holding a thought can take a bit more effort, but clues like going back to the room work great.'},
+  terms:[['working memory','A tiny short-term notepad in your brain that holds info for a few seconds.'],['hippocampus','A seahorse-shaped part deep inside that saves new memories.'],['doorway effect','Forgetting more after walking through a doorway, because the brain starts a new "scene."']],
+  key:'Doorways act like chapter breaks for your memory, so your plan can get filed with the old room.'},
+ {id:'brainfreeze',title:'Brain freeze',q:'What is a brain freeze?',
+  steps:[{r:'brainstem',t:'Cold alert',x:'Something icy touches the roof of your mouth. The blood vessels there squeeze tight, then quickly widen again.'},
+   {r:'brainstem',t:'Nerve alarm',x:'A big face nerve called the trigeminal nerve senses the change and fires a pain signal into your brainstem.'},
+   {r:'thalamus',t:'Relay',x:'The thalamus passes the signal up toward the brain\'s body map.'},
+   {r:'parietal',t:'Wrong address',x:'Your parietal lobe reads the signal as pain in your forehead, not your mouth. That is called referred pain.'}],
+  coach:'Press your tongue to the roof of your mouth or sip something warm. Eating cold treats slowly helps prevent it.',
+  life:{baby:'Little ones rarely get them, partly because they eat cold food slowly.',kids:'Kids and teens get them a lot, because cold treats tend to go down fast.',adults:'Adults still get them. They are harmless and fade in under a minute.',older:'Anyone can get one at any age, and it never harms the brain.'},
+  terms:[['trigeminal nerve','A large nerve that carries touch, pain and cold feelings from your face to your brain.'],['referred pain','Pain you feel in a different spot than where it started.']],
+  key:'Your brain isn\'t frozen. A face nerve sends a cold alarm that your brain feels in your forehead.'},
+ {id:'shock',title:'In shock: the jump scare',q:'Why do I jump when something startles me?',
+  steps:[{r:'brainstem',t:'Startle!',x:'A sudden loud sound hits your ears and your brainstem fires the startle reflex in a fraction of a second. You blink, jump and tense up.'},
+   {r:'thalamus',t:'Shortcut',x:'Your thalamus sends a quick, rough copy of the sound straight to the amygdala, before your thinking brain knows what it is.'},
+   {r:'amygdala',t:'Alarm',x:'The amygdala hits the alarm. Your heart races as your body gets a burst of adrenaline.'},
+   {r:'prefrontal',t:'All clear',x:'A moment later your prefrontal cortex figures out it was just the toaster, and helps calm everything down.'}],
+  coach:'Take a slow breath and make the breath out longer than the breath in. It tells your body the danger is over.',
+  life:{baby:'Newborns have a built-in startle reflex (arms fling out) that fades by about 4 to 6 months.',kids:'Teens\' alarm systems react strongly while the brain\'s brakes are still being built.',adults:'Adults usually calm down faster because the prefrontal cortex is fully developed.',older:'Many older adults are a little less jumpy, and staying calm often comes easier with experience.'},
+  terms:[['amygdala','Two almond-shaped parts deep in the brain that work as your alarm system.'],['adrenaline','A hormone that speeds up your heart and gets your body ready to act fast.'],['startle reflex','An automatic jump or blink when something sudden happens.']],
+  key:'Your alarm system reacts before your thinking brain knows what happened. You jump first and think second.'},
+ {id:'thinking',title:'Looking up to think',q:'Why do we look up when we think?',
+  steps:[{r:'occipital',t:'Too much to see',x:'Your eyes send a flood of information to your vision center. Faces are especially busy for the brain to read.'},
+   {r:'occipital',t:'Look away',x:'Looking up at a blank ceiling or sky cuts down that visual noise. Scientists call this gaze aversion.'},
+   {r:'prefrontal',t:'Room to think',x:'With less to process, your prefrontal cortex has more power for hard thinking.'},
+   {r:'hippocampus',t:'Search memory',x:'Your brain searches stored memories with help from the hippocampus, and the answer pops up.'}],
+  coach:'Looking away while you think is normal and helpful. When you ask someone a question, give them a few seconds of quiet.',
+  life:{baby:'Babies look away when there is too much going on. It helps them calm down.',kids:'Studies show kids who look away while thinking often give better answers.',adults:'Adults do it automatically during tough questions.',older:'Older adults use it too. It is a smart trick at every age.'},
+  terms:[['gaze aversion','Looking away from faces or busy things so your brain can concentrate.'],['cognitive load','How much work your brain is doing at one moment.']],
+  key:'Looking up frees brain power. Less to see means more room to think.'},
+ {id:'dejavu',title:'Déjà vu',q:'What is déjà vu?',
+  steps:[{r:'occipital',t:'New scene',x:'You walk into a place and your senses take in the scene.'},
+   {r:'temporal',t:'False "seen it"',x:'A spot in your temporal lobe that judges how familiar things are sends an "I\'ve been here!" signal, maybe because the scene is like something you forgot.'},
+   {r:'hippocampus',t:'No match',x:'Your hippocampus searches for the real memory and comes up empty.'},
+   {r:'prefrontal',t:'Fact-check',x:'Your frontal lobe notices the two don\'t match. That weird feeling may be your brain checking its own facts.'}],
+  coach:'Déjà vu is normal and harmless for most people. If it happens a lot along with other strange feelings, mention it to a doctor.',
+  life:{baby:'Scientists don\'t know whether young children feel it, since they can\'t describe it yet.',kids:'Teens and young adults (about 15 to 25) report déjà vu the most.',adults:'It tends to happen less often as adults get older.',older:'Older adults usually report it less often than younger people.'},
+  terms:[['familiarity','The feeling that you know something before you remember where from.'],['recollection','Actually remembering the details of when and where.']],
+  key:'Déjà vu happens when the "familiar" feeling fires without a real memory behind it. Scientists are still studying exactly why.'},
+ {id:'tongue',title:'Tip of the tongue',q:'Why can\'t I think of a word I know?',
+  steps:[{r:'temporal',t:'Meaning found',x:'You know exactly what you mean. The idea is stored with help from your temporal lobe.'},
+   {r:'frontal',t:'Fetch the sound',x:'To say it, your brain has to pull up the word\'s sounds, using language areas in the frontal lobe.'},
+   {r:'frontal',t:'Weak link',x:'If the link between meaning and sound is weak, you only get pieces: the first letter, or how many syllables.'},
+   {r:'temporal',t:'Pop!',x:'When you stop trying, the word often pops up on its own later.'}],
+  coach:'Think of the first letter, then move on. The word usually comes back by itself.',
+  life:{baby:'Toddlers understand many more words than they can say.',kids:'Kids and teens have it happen too, especially with new words.',adults:'Many adults get it about once a week.',older:'It happens more often with age. That is normal, not a sign of memory disease, and older adults know more words than ever.'},
+  terms:[['word retrieval','Pulling a word out of memory so you can say it.'],['Broca\'s area','A part of the frontal lobe that helps you produce speech.']],
+  key:'You know it, you just can\'t grab the sound. Meaning and sound are stored in different places.'},
+ {id:'song',title:'Song stuck in your head',q:'Why do songs get stuck in my head?',
+  steps:[{r:'temporal',t:'Catchy hook',x:'You hear a catchy, repeating part of a song. Your hearing center in the temporal lobe processes it.'},
+   {r:'temporal',t:'Replay',x:'Your brain replays it like an inner radio, even with no sound around.'},
+   {r:'prefrontal',t:'Unfinished loop',x:'Brains like to finish things. Hearing only part of a song can keep it looping.'},
+   {r:'prefrontal',t:'Fades away',x:'Something new grabs your attention and the loop fades.'}],
+  coach:'Listen to the whole song all the way through, or chew gum. A study found chewing gum can quiet earworms.',
+  life:{baby:'Babies love repeated songs and rhymes. Repetition helps them learn.',kids:'Kids and teens get earworms often, especially from songs they love.',adults:'People who listen to lots of music tend to get more earworms.',older:'Songs from our teen years often stay with us for life.'},
+  terms:[['earworm','A song that gets stuck playing in your head.'],['auditory cortex','The part of the temporal lobe that handles sounds.']],
+  key:'An earworm is your brain\'s inner radio replaying an unfinished, catchy loop.'},
+ {id:'yawn',title:'Catching a yawn',q:'Why are yawns contagious?',
+  steps:[{r:'occipital',t:'See a yawn',x:'You see, hear or even read about a yawn.'},
+   {r:'prefrontal',t:'Social brain',x:'Social parts of your brain recognize it. People tend to catch yawns most from family and friends.'},
+   {r:'brainstem',t:'Yawn reflex',x:'Your brainstem and hypothalamus trigger the yawn reflex: a huge breath and a stretch.'},
+   {r:'hypothalamus',t:'Reset',x:'One idea scientists study is that yawning helps cool the brain and boost alertness.'}],
+  coach:'Feel like yawning while reading this? That is your social brain at work, and it\'s totally normal.',
+  life:{baby:'Babies yawn even before they are born, but they don\'t "catch" yawns yet.',kids:'Catching yawns usually starts around age 4 or 5.',adults:'Adults catch yawns most from people they know well.',older:'Older adults tend to catch yawns a little less often.'},
+  terms:[['contagious yawning','Yawning because you saw or heard someone else yawn.'],['reflex','An automatic action your body does without you deciding.']],
+  key:'Catching a yawn is a social brain thing. You catch it most from people you care about.'},
+ {id:'daydream',title:'Daydreaming',q:'What happens in my brain when I daydream?',
+  steps:[{r:'prefrontal',t:'Boredom',x:'A task gets dull, and your focus network starts to let go.'},
+   {r:'parietal',t:'Default mode',x:'A team of brain areas called the default mode network switches on.'},
+   {r:'hippocampus',t:'Mind travel',x:'Your brain replays memories and imagines the future: a beach, a trip, a plan.'},
+   {r:'prefrontal',t:'Snap back',x:'Someone calls your name and your focus network takes over again.'}],
+  coach:'Short daydream breaks can boost creativity. When you need focus, work in short chunks with breaks.',
+  life:{baby:'Young children\'s pretend play uses the same imagination skills.',kids:'Kids and teens daydream a lot, and it helps with creativity and planning.',adults:'Studies suggest adults\' minds wander almost half of their waking hours.',older:'Older adults tend to mind-wander a bit less and stay on task more.'},
+  terms:[['default mode network','Brain areas that turn on when you\'re not focused on the outside world, like during daydreams.']],
+  key:'Daydreaming isn\'t your brain switching off. A different brain network switches on.'},
+ {id:'hangry',title:'Hangry',q:'Why do I get grumpy when I\'m hungry?',
+  steps:[{r:'hypothalamus',t:'Fuel low',x:'Hours after eating, your blood sugar drops. Your hypothalamus notices.'},
+   {r:'hypothalamus',t:'Hunger signals',x:'It sends out hunger signals, and your body releases stress hormones like cortisol and adrenaline.'},
+   {r:'prefrontal',t:'Brakes weaken',x:'Your prefrontal cortex needs fuel too. With less, patience and self-control get weaker.'},
+   {r:'amygdala',t:'Hangry!',x:'Small annoyances feel big, and your brain may blame people instead of your empty stomach.'}],
+  coach:'Eat a snack with some protein. Saying "I\'m hungry, not mad" really helps.',
+  life:{baby:'Babies cry when hungry. That is hangry in its purest form.',kids:'Growing kids and teens need lots of fuel, so hunger hits hard.',adults:'Busy adults who skip meals feel it most.',older:'Some older adults feel hunger less strongly, so regular meals matter.'},
+  terms:[['glucose','Sugar from food that your brain uses as its main fuel.'],['cortisol','A stress hormone that helps your body handle challenges.']],
+  key:'Hangry is real. A hungry brain has weaker brakes on bad moods.'},
+ {id:'laugh',title:'Laughing at a joke',q:'What happens in my brain when I laugh?',
+  steps:[{r:'temporal',t:'Hear the joke',x:'Your temporal lobe processes the words and the setup.'},
+   {r:'prefrontal',t:'Get the twist',x:'Your frontal lobe spots the surprise twist, the moment you "get it."'},
+   {r:null,t:'Feel-good boost',x:'Your brain\'s reward system releases feel-good chemicals like dopamine and endorphins.'},
+   {r:'brainstem',t:'Ha ha!',x:'Your brainstem helps run the laugh itself: the breaths, the sounds and the shaking shoulders.'}],
+  coach:'Laugh with others. People laugh far more often together than alone.',
+  life:{baby:'Babies start laughing around 3 to 4 months old.',kids:'Kids laugh many times a day.',adults:'Adults laugh less often than kids, but it still lowers stress.',older:'A sense of humor stays strong for life.'},
+  terms:[['dopamine','A brain chemical tied to reward and motivation.'],['endorphins','Natural feel-good chemicals that also ease pain.']],
+  key:'Laughing is your brain rewarding you for catching a surprise, and it\'s better with friends.'},
+ {id:'butterflies',title:'Butterflies in your stomach',q:'Why do I get butterflies before a big moment?',
+  steps:[{r:'prefrontal',t:'Big moment',x:'Your brain sees a big moment coming: a test, a game, an interview.'},
+   {r:'amygdala',t:'Flag it',x:'The amygdala flags it as important and a little scary.'},
+   {r:'hypothalamus',t:'Fight or flight',x:'The hypothalamus starts fight-or-flight, and adrenaline flows.'},
+   {r:'brainstem',t:'Fluttery stomach',x:'Blood shifts from your stomach to your muscles, and the gut-brain connection makes your stomach feel fluttery.'}],
+  coach:'Tell yourself "I\'m excited!" Excitement and nerves feel almost the same in the body. Slow breathing helps too.',
+  life:{baby:'Many babies get wary of strangers around 8 months, an early form of nerves.',kids:'Teens often feel big butterflies: first games, tests and speeches.',adults:'Adults feel them before interviews, dates and big talks.',older:'Experience often helps older adults stay calmer in big moments.'},
+  terms:[['fight or flight','Your body\'s automatic way of getting ready to face danger or run.'],['vagus nerve','A long nerve connecting the brain and gut, part of the gut-brain connection.']],
+  key:'Butterflies are your brain getting your body ready. It\'s energy you can use.'}
+];
+
+const AGES = [
+ {label:'Baby & toddler',range:'0–4',img:'age-baby.png',scale:.62,lines:70,width:1,
+  facts:['At birth, the brain is about a <b>quarter</b> of its adult size. By age 5 or 6 it reaches about <b>90%</b>.','In the first few years, the brain forms more than <b>a million new connections every second</b>.','Talking, reading, singing and playing with little ones helps build these connections.']},
+ {label:'Kids & teens',range:'5–17',img:'age-kid.png',scale:.92,lines:52,width:1.6,
+  facts:['The brain starts <b>pruning</b>: connections that get used grow stronger, and unused ones fade. Use it or lose it!','The <b>prefrontal cortex</b> (the brakes) is still under construction, while the reward system is extra strong. That helps explain teen risk-taking.','Teen body clocks shift later, so feeling sleepy late and tired early in the morning is real biology.']},
+ {label:'Adults',range:'18–64',img:'age-adult.png',scale:1,lines:42,width:2.4,
+  facts:['The prefrontal cortex finishes developing in the <b>mid-20s</b>.','Brain processing speed is at its fastest in early adulthood.','<b>Knowledge and vocabulary</b> keep growing for decades.']},
+ {label:'Older adults',range:'65+',img:'age-older.png',scale:.97,lines:38,width:2.8,
+  facts:['Some things slow down a bit, like processing speed and recalling names.','<b>Vocabulary, wisdom</b> and handling emotions often stay strong or even improve.','The brain can keep making new connections for life (<b>neuroplasticity</b>). Exercise, sleep, friends and learning new things all help.']}
+];
+
+const MYTHS = [
+ {s:'We only use 10% of our brains.',truth:false,x:'Brain scans show we use virtually <b>all</b> of the brain, just not every part at the same moment.'},
+ {s:'People are either "left-brained" or "right-brained."',truth:false,x:'The two halves specialize in some things (language is mostly on the left), but everyone uses <b>both sides</b> all the time. A big study of over 1,000 brains found no "dominant side" people.'},
+ {s:'Your brain uses about 20% of your body\'s energy.',truth:true,x:'The brain is only about <b>2% of your body weight</b> but uses about <b>20%</b> of its energy.'},
+ {s:'Sugar makes kids hyper.',truth:false,x:'Careful studies where no one knew who got sugar found <b>no real effect</b> on behavior. Parties and excitement are more likely the cause.'},
+ {s:'Your brain stops changing once you\'re an adult.',truth:false,x:'The brain keeps making new connections all your life. That is called <b>neuroplasticity</b>.'},
+ {s:'Playing Mozart to babies makes them smarter.',truth:false,x:'The famous "Mozart effect" study was on college students, and the boost was small and short. Music is still great for babies, just not a smart pill.'},
+ {s:'Your brain is about 60% fat.',truth:true,x:'Not counting water, the brain is about <b>60% fat</b>. Healthy fats help build the coating around nerve cells.'},
+ {s:'Adults can\'t learn a new language well.',truth:false,x:'Kids pick up accents more easily, but adults can learn languages <b>very well</b>, and often learn grammar faster at first.'}
+];
+
+const WHO = [
+ {n:'Psychiatrist',train:'Medical doctor (MD or DO)',focus:'Mental health as a medical condition',rx:['yes','Yes'],go:'Depression, bipolar disorder, medication questions'},
+ {n:'Psychologist',train:'Doctorate (PhD or PsyD)',focus:'Thoughts, feelings and behavior',rx:['some','Usually no (a handful of states allow it with extra training)'],go:'Talk therapy and testing (like ADHD or learning tests)'},
+ {n:'Therapist / Counselor',train:'Master\'s degree plus a license (LPC, LCSW, LMFT)',focus:'Talk therapy and everyday coping',rx:['no','No'],go:'Stress, relationships, grief, life changes'},
+ {n:'Neurologist',train:'Medical doctor (MD or DO)',focus:'Diseases of the brain and nerves',rx:['yes','Yes'],go:'Migraines, seizures, strokes, memory loss'}
+];
+
+const BANNER = ['brainfreeze-kid.png','forgetting-adult.png','shock-adult.png','thinking-kid.png','laugh-kid.png','butterflies-adult.png','yawn-adult.png','dejavu-kid.png'];
+const ROOMS = [
+ {id:'watch',name:'Watch It Happen',spot:[250,118],say:'Pick a moment. Watch the brain light up, follow the numbered signal, and see the person act it out!'},
+ {id:'map',name:'Brain Map',spot:[548,92],say:'Tap any part of the brain to see what it does. Try Animal Brains at the bottom too!'},
+ {id:'ages',name:'Through the Ages',spot:[392,392],say:'Slide from baby to older and watch how the brain changes across a lifetime.'},
+ {id:'lab',name:'Try It Lab',spot:[700,170],say:'Quick experiments you do yourself. Ten seconds each. Ready?'},
+ {id:'myth',name:'Myth or Truth',spot:[640,470],say:'Brain myths are everywhere. Can you tell which ones are true?'},
+ {id:'ask',name:'Ask the Brain',spot:[160,402],say:'Ask me any brain question and I\'ll show you the answer on the brain.'}
+];
+const ASK_CHIPS = ['Why do onions make me cry?','Why do we dream?','Why can\'t I tickle myself?','Why does my foot fall asleep?','How do memories form?','Why do we get goosebumps?'];
+const ANIMALS = ['Dolphin','Octopus','Crow','Dog','Elephant','Honeybee','Owl','Cat'];
+
+/* ================= STATE ================= */
+let level = 'kid';
+let currentRoom = null;
+let currentMoment = null;
+let currentContext = '';
+let lastAsk = null;
+const API = '/api/brain';
+
+/* ================= HELPERS ================= */
+const $ = id => document.getElementById(id);
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function bold(s){return esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');}
+function img(src,alt,cls,fallbackText){
+  return `<img class="${cls}" src="${src}" alt="${esc(alt)}" data-fb="${esc(fallbackText||alt)}" onerror="imgFail(this)">`;
+}
+function imgFail(el){
+  const d=document.createElement('div'); d.className='fallback';
+  const inner=document.createElement('div'); const sm=document.createElement('small'); sm.textContent='Key thing to remember';
+  inner.appendChild(sm); inner.appendChild(document.createTextNode(el.dataset.fb||el.alt||'')); d.appendChild(inner);
+  el.replaceWith(d);
+}
+function loadingHTML(msg){return `<div class="loading"><span class="dots"><span></span><span></span><span></span></span>${esc(msg)}</div>`;}
+async function callAPI(payload){
+  const r = await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({level},payload))});
+  const data = await r.json().catch(()=>({error:'Something went wrong. Try again.'}));
+  if(!r.ok || data.error) throw new Error(data.error||'Something went wrong. Try again.');
+  return data;
+}
+function say(t){$('hostSay').textContent=t;}
+
+/* ================= BRAIN ================= */
+function buildSpots(){
+  const g=$('spots'); let h='';
+  ROOMS.forEach(r=>{
+    const [x,y]=r.spot; const w=r.name.length*8.2+18; const lx = x>560 ? x-w-20 : x+20;
+    h+=`<g class="spot" tabindex="0" role="button" aria-label="Open ${r.name}" data-room="${r.id}">
+      <circle class="ring" cx="${x}" cy="${y}" r="11"/><circle class="core" cx="${x}" cy="${y}" r="11"/>
+      <rect x="${lx}" y="${y-14}" width="${w}" height="28" rx="14"/>
+      <text x="${lx+w/2}" y="${y+5}" text-anchor="middle">${r.name}</text></g>`;
+  });
+  g.innerHTML=h;
+  g.querySelectorAll('.spot').forEach(s=>{
+    s.addEventListener('click',e=>{e.stopPropagation();openRoom(s.dataset.room);});
+    s.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openRoom(s.dataset.room);}});
+  });
+  $('roombar').innerHTML=ROOMS.map(r=>`<button data-room="${r.id}" onclick="openRoom('${r.id}')">${r.name}</button>`).join('');
+}
+document.querySelectorAll('#brain .region').forEach(el=>{
+  el.addEventListener('click',()=>{
+    const id=el.dataset.id;
+    if(currentRoom!=='map') openRoom('map');
+    showRegion(id);
+  });
+});
+function clearLights(){
+  document.querySelectorAll('#brain .region').forEach(e=>e.classList.remove('lit'));
+  $('signal').innerHTML='';
+}
+function light(ids){ids.forEach(id=>document.querySelectorAll(`#brain [data-id="${id}"]`).forEach(e=>e.classList.add('lit')));}
+let sigTimers=[];
+function lightPath(steps){
+  clearLights(); sigTimers.forEach(clearTimeout); sigTimers=[];
+  const order=[]; steps.forEach(s=>{ if(s.r && REGIONS[s.r] && order[order.length-1]!==s.r) order.push(s.r); });
+  const uniq=[...new Set(order)];
+  light(uniq);
+  const pts=[]; const seen={};
+  order.forEach(id=>{ if(seen[id]) return; seen[id]=1; pts.push(REGIONS[id].c); });
+  const g=$('signal');
+  if(pts.length>1){
+    const p=document.createElementNS('http://www.w3.org/2000/svg','polyline');
+    p.setAttribute('points',pts.map(q=>q.join(',')).join(' ')); p.setAttribute('class','sigline'); g.appendChild(p);
+  }
+  pts.forEach((q,i)=>{
+    sigTimers.push(setTimeout(()=>{
+      const n=document.createElementNS('http://www.w3.org/2000/svg','g'); n.setAttribute('class','signum');
+      n.innerHTML=`<circle cx="${q[0]}" cy="${q[1]}" r="13"/><text x="${q[0]}" y="${q[1]+5}" text-anchor="middle">${i+1}</text>`;
+      g.appendChild(n);
+    },350*i));
+  });
+}
+function flashRegion(id){
+  if(!id||!REGIONS[id]) return;
+  document.querySelectorAll(`#brain [data-id="${id}"]`).forEach(e=>{e.classList.remove('lit');void e.getBBox();e.classList.add('lit');});
+  $('brain').scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+function toggleLabels(){
+  const b=$('brain'); b.classList.toggle('labels-off');
+  $('lblBtn').textContent=b.classList.contains('labels-off')?'Show labels':'Hide labels';
+}
+
+/* ================= ROOMS ================= */
+function openRoom(id){
+  stopRead();
+  currentRoom=id; const r=ROOMS.find(x=>x.id===id);
+  document.querySelectorAll('#roombar button').forEach(b=>b.classList.toggle('on',b.dataset.room===id));
+  $('room').classList.add('open'); $('roomTitle').textContent=r.name; say(r.say);
+  clearLights();
+  ({watch:renderWatch,map:renderMap,ages:renderAges,lab:renderLab,myth:renderMyth,ask:renderAsk})[id]();
+  $('room').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function closeRoom(){stopRead();$('room').classList.remove('open');currentRoom=null;clearLights();document.querySelectorAll('#roombar button').forEach(b=>b.classList.remove('on'));say('Tap a glowing spot on the brain to explore another room.');}
+function backToStart(){closeWho();closeRoom();currentMoment=null;window.scrollTo({top:0,behavior:'smooth'});say('Hi, I\'m Mr. Paul! Tap a glowing spot on the brain to explore. Every spot opens a different room.');}
+
+/* ----- Explain view (moments + AI answers) ----- */
+function explainHTML(o,imgSrc){
+  const steps=(o.steps||[]).map((s,i)=>`<div class="step" data-r="${esc(s.r||'')}" onclick="flashRegion(this.dataset.r)"><span class="n">${i+1}</span><h4>${esc(s.t||s.title)}</h4><p>${esc(s.x||s.text)}</p>${s.r&&REGIONS[s.r]?`<span class="tag">${REGIONS[s.r].name}</span>`:''}</div>`).join('');
+  const L=o.life||o.lifespan||{};
+  const terms=(o.terms||[]).map(t=>Array.isArray(t)?t:[t.term,t.def]).map(t=>`<p><b>${esc(t[0])}:</b> ${esc(t[1])}</p>`).join('');
+  return `
+   ${imgSrc?img(imgSrc,o.title,'scene',o.key||o.keyThing):''}
+   <h3 class="sec-title">${esc(o.title)}</h3>
+   <div class="steps">${steps}</div>
+   <div class="keything">Key thing to remember: ${esc(o.key||o.keyThing||'')}</div>
+   <h3 class="sec-title">At every age</h3>
+   <div class="life">
+     <div><h4>Baby & toddler (0–4)</h4>${esc(L.baby)}</div><div><h4>Kids & teens (5–17)</h4>${esc(L.kids)}</div>
+     <div><h4>Adults (18–64)</h4>${esc(L.adults)}</div><div><h4>Older adults (65+)</h4>${esc(L.older)}</div>
+   </div>
+   <div class="coach"><b>Brain Coach tip:</b> ${esc(o.coach||o.coachTip||'')}</div>
+   ${terms?`<div class="terms"><h4>Words to know</h4>${terms}</div>`:''}
+   <div class="actions">
+     <button class="btn dark" onclick="goDeeper(this)">Go deeper (double length)</button>
+     <button class="btn" onclick="copyForAI(this)">Copy for another AI</button>
+   </div>
+   <div id="deeperBox"></div>
+   <h3 class="sec-title">Ask a follow-up question</h3>
+   <p class="example">Example: Does this happen to animals too?</p>
+   <div class="row"><input type="text" id="fuInput" aria-label="Your follow-up question" onkeydown="if(event.key==='Enter')askFollowup()"><button class="btn dark" onclick="askFollowup()">Ask</button></div>
+   <div id="fuErr" class="err"></div>
+   <div id="fuBox"></div>`;
+}
+function revealSteps(){document.querySelectorAll('#roomBody .step').forEach((s,i)=>setTimeout(()=>s.classList.add('show'),350*i+150));}
+function contextFrom(o){
+  return `${o.title}. `+(o.steps||[]).map((s,i)=>`Step ${i+1}: ${(s.t||s.title)} - ${(s.x||s.text)}`).join(' ')+` Key thing: ${o.key||o.keyThing||''}`;
+}
+async function goDeeper(btn){
+  if(!currentContext) return;
+  const box=$('deeperBox'); btn.disabled=true; box.innerHTML=loadingHTML('Mr. Paul is digging deeper...');
+  try{
+    const d=await callAPI({action:'deeper',context:currentContext});
+    box.innerHTML=`<div class="card">${(d.sections||[]).map(s=>`<h4 style="margin-top:8px">${esc(s.heading)}</h4><p>${bold(s.text)}</p>`).join('')}${d.funFact?`<div class="keything">Wow...Who Knew? ${bold(d.funFact)}</div>`:''}</div>`;
+    currentContext += ' Deeper: '+(d.sections||[]).map(s=>s.text).join(' ');
+  }catch(e){box.innerHTML=`<p class="err">${esc(e.message)}</p>`;}
+  btn.disabled=false;
+}
+async function askFollowup(){
+  const inp=$('fuInput'); const q=inp.value.trim(); $('fuErr').textContent='';
+  if(!q){$('fuErr').textContent='Type your follow-up question first.';return;}
+  const box=$('fuBox'); const holder=document.createElement('div'); holder.innerHTML=loadingHTML('Thinking...'); box.appendChild(holder);
+  try{
+    const d=await callAPI({action:'followup',question:q,context:currentContext});
+    if(d.crisis){holder.innerHTML=crisisHTML();return;}
+    if(d.clarify){holder.innerHTML=`<div class="answer"><b>Mr. Paul asks:</b> ${esc(d.clarify)}</div>`;return;}
+    holder.innerHTML=`<div class="answer"><b>You asked:</b> ${esc(q)}<br>${bold(d.answer)}</div>`+((d.followups||[]).length?`<div class="chips">${d.followups.map(f=>`<button class="chip" onclick="fillFU(this)">${esc(f)}</button>`).join('')}</div>`:'');
+    currentContext+=' Q: '+q+' A: '+(d.answer||'');
+    inp.value='';
+  }catch(e){holder.innerHTML=`<p class="err">${esc(e.message)}</p>`;}
+}
+function fillFU(b){$('fuInput').value=b.textContent;askFollowup();}
+function copyForAI(btn){
+  const text=`I'm learning about the brain with The Brain Truth (Learn...Wow!). Here is what I learned:\n\n${$('roomBody').innerText.split('Ask a follow-up question')[0].trim()}\n\nPlease: 1) check this for accuracy, 2) add anything important that's missing, 3) give me another perspective, and 4) create a clear labeled diagram of the brain parts involved.`;
+  navigator.clipboard.writeText(text).then(()=>{btn.textContent='Copied! Paste it into ChatGPT, Gemini or Claude';setTimeout(()=>btn.textContent='Copy for another AI',3500);}).catch(()=>{btn.textContent='Copy didn\'t work. Select the text and copy it.';});
+}
+function crisisHTML(){return `<div class="crisis"><b>You matter.</b> If you're having thoughts of hurting yourself or you're in danger, please call or text <b>988</b> (Suicide &amp; Crisis Lifeline, US) right now, or talk to a trusted adult. You don't have to go through it alone.</div>`;}
+
+/* ----- Watch It Happen ----- */
+function renderWatch(){
+  currentMoment=null;
+  $('roomBody').innerHTML=`<p>Pick a brain moment:</p><div class="grid g4">${MOMENTS.map(m=>`<button class="tile" onclick="showMoment('${m.id}')">${img(`${m.id}-${level}.png`,m.title,'',m.title)}<span>${esc(m.title)}</span></button>`).join('')}</div>`;
+}
+function showMoment(id){
+  stopRead();
+  const m=MOMENTS.find(x=>x.id===id); currentMoment=id;
+  currentContext=contextFrom(m);
+  $('roomBody').innerHTML=`<button class="btn small" onclick="renderWatch()">&larr; All moments</button>`+explainHTML(m,`${m.id}-${level}.png`);
+  lightPath(m.steps); revealSteps();
+  say(m.q+' Watch the brain light up in order, then tap any step to see its part glow.');
+}
+
+/* ----- Brain Map + Animal Brains ----- */
+function renderMap(){
+  $('roomBody').innerHTML=`
+   <div class="grid g2">
+     <div class="card mapinfo" id="mapInfo"><h3>Tap a part</h3><p>Tap any colored part on the brain above, or pick one here. The dashed ones are deep inside, shown as if you could see through.</p></div>
+     <div>${Object.entries(REGIONS).map(([k,r])=>`<button class="chip" onclick="showRegion('${k}')"><span class="swatch" style="background:${r.color}"></span>${r.name}</button>`).join(' ')}</div>
+   </div>
+   <h3 class="sec-title">Animal Brains</h3>
+   <p>Type any animal and get a mini report on its brain.</p>
+   <p class="example">Example: octopus, crow, golden retriever, shark</p>
+   <div class="row"><input type="text" id="animalInput" aria-label="Animal name" onkeydown="if(event.key==='Enter')animalReport()"><button class="btn dark" onclick="animalReport()">Show me</button></div>
+   <div class="chips">${ANIMALS.map(a=>`<button class="chip" onclick="$('animalInput').value='${a}';animalReport()">${a}</button>`).join('')}</div>
+   <div id="animalErr" class="err"></div><div id="animalBox"></div>`;
+}
+function showRegion(id){
+  const r=REGIONS[id]; if(!r) return;
+  clearLights(); light([id]);
+  const box=$('mapInfo'); if(!box) return;
+  box.innerHTML=`<h3><span class="swatch" style="background:${r.color}"></span>${r.name}${r.deep?' <span class="tag">deep inside</span>':''}</h3>
+   <p>${r.does}</p><p><b>In everyday life:</b> ${r.life}</p><div class="keything" style="margin:8px 0 0">Wow...Who Knew? ${r.fact}</div>`;
+  say(r.name+'! '+r.does.replace(/<[^>]+>/g,''));
+}
+async function animalReport(){
+  const a=$('animalInput').value.trim(); $('animalErr').textContent='';
+  if(!a){$('animalErr').textContent='Type an animal first.';return;}
+  const box=$('animalBox'); box.innerHTML=loadingHTML('Looking inside the '+a+' brain...');
+  try{
+    const d=await callAPI({action:'animal',animal:a});
+    if(d.notAnimal){box.innerHTML=`<p class="err">Hmm, that doesn't seem to be an animal. Try another one!</p>`;return;}
+    const terms=(d.terms||[]).map(t=>`<p><b>${esc(t.term)}:</b> ${esc(t.def)}</p>`).join('');
+    box.innerHTML=`<div class="card"><h3>The ${esc(d.animal)} brain</h3>
+      <p><b>Brain size:</b> ${esc(d.size)}</p><p><b>Standout part:</b> ${esc(d.standout)}</p>
+      <p><b>Its brain superpower:</b> ${esc(d.superpower)}</p><p><b>How it senses the world:</b> ${esc(d.senses)}</p>
+      <p><b>Compared to our brain:</b> ${esc(d.compare)}</p>
+      <div class="keything">Wow...Who Knew? ${esc(d.funFact)}</div>${terms?`<div class="terms"><h4>Words to know</h4>${terms}</div>`:''}</div>`;
+    say('Here is the '+d.animal+' brain report. Every animal brain is built for its own life!');
+  }catch(e){box.innerHTML=`<p class="err">${esc(e.message)}</p>`;}
+}
+
+/* ----- Through the Ages ----- */
+function miniBrain(st){
+  let lines=''; let seed=7;
+  const rnd=()=>{seed=(seed*9301+49297)%233280;return seed/233280;};
+  for(let i=0;i<st.lines;i++){
+    const x1=200+rnd()*450,y1=90+rnd()*260,x2=x1+(rnd()-.5)*160,y2=y1+(rnd()-.5)*120;
+    lines+=`<line x1="${x1.toFixed(0)}" y1="${y1.toFixed(0)}" x2="${x2.toFixed(0)}" y2="${y2.toFixed(0)}" stroke="#F6C445" stroke-opacity=".75" stroke-width="${st.width}" stroke-linecap="round"/>`;
+  }
+  const s=st.scale;
+  return `<svg viewBox="0 0 800 520" width="100%"><g transform="translate(${400-400*s} ${260-260*s}) scale(${s})">
+   <use href="#outlinePath" fill="#E07A3F" fill-opacity=".35" stroke="#FFF6DC" stroke-width="3"/>
+   <g clip-path="url(#brainClip)">${lines}</g></g></svg>`;
+}
+function renderAges(){
+  $('roomBody').innerHTML=`
+   <label class="lb" for="ageSlider">Slide through a lifetime</label>
+   <input type="range" id="ageSlider" min="0" max="3" step="1" value="0" oninput="showAge(+this.value)">
+   <div class="agelabels">${AGES.map(a=>`<span>${a.label}<br>${a.range}</span>`).join('')}</div>
+   <div class="agebox" style="margin-top:14px"><div id="ageImg"></div><div class="minibrain" id="ageBrain"></div></div>
+   <div class="card" id="ageFacts" style="margin-top:14px"></div>`;
+  showAge(0);
+}
+function showAge(i){
+  const a=AGES[i];
+  $('ageImg').innerHTML=img(a.img,a.label,'scene',a.label+': '+a.facts[0].replace(/<[^>]+>/g,''));
+  $('ageBrain').innerHTML=miniBrain(a)+`<p style="color:#E8D3A0;font-size:14px;margin:4px 0 0;text-align:center">Gold lines show connections: ${i===0?'tons of thin new ones':i===1?'pruned, so the used ones get stronger':i===2?'strong, fast highways':'thick, well-worn paths built by experience'}</p>`;
+  $('ageFacts').innerHTML=`<h3>${a.label} (${a.range})</h3><ul>${a.facts.map(f=>`<li>${f}</li>`).join('')}</ul>`;
+  say(a.label+': '+a.facts[0].replace(/<[^>]+>/g,''));
+}
+
+/* ----- Myth or Truth ----- */
+let mythScore={right:0,done:0};
+function renderMyth(){
+  mythScore={right:0,done:0};
+  $('roomBody').innerHTML=`<p id="mythScore"><b>Score:</b> 0 of 0</p><div class="grid g2">${MYTHS.map((m,i)=>`
+   <div class="card myth" id="myth${i}"><p><b>${esc(m.s)}</b></p>
+    <div class="actions" style="margin:6px 0"><button class="btn small" onclick="guessMyth(${i},false)">Myth</button><button class="btn small" onclick="guessMyth(${i},true)">Truth</button></div>
+    <div class="result"></div></div>`).join('')}</div>`;
+}
+function guessMyth(i,g){
+  const m=MYTHS[i]; const c=$('myth'+i); if(c.dataset.done) return; c.dataset.done=1;
+  const ok=g===m.truth; mythScore.done++; if(ok) mythScore.right++;
+  c.querySelector('.actions').remove();
+  c.querySelector('.result').innerHTML=`<div class="verdict ${m.truth?'ok':'no'}">${m.truth?'TRUTH':'MYTH'} ${ok?'· You got it!':'· Good try!'}</div><p>${m.x}</p>`;
+  $('mythScore').innerHTML=`<b>Score:</b> ${mythScore.right} of ${mythScore.done}`+(mythScore.done===MYTHS.length?` · ${mythScore.right>=6?'Brain expert!':'Now you know the brain truth!'}`:'');
+}
+
+/* ----- Try It Lab ----- */
+function renderLab(){
+  $('roomBody').innerHTML=`<div class="grid g4">
+   <button class="tile" onclick="labStroop()"><div class="ph" style="display:flex;align-items:center;justify-content:center;font-family:Fredoka;font-size:28px;color:#3E8E7E">RED</div><span>Color-Word Trick</span></button>
+   <button class="tile" onclick="labMemory()"><div class="ph" style="display:flex;align-items:center;justify-content:center;font-family:Fredoka;font-size:22px;color:#3B2414">6 words · 20 sec</div><span>Memory Challenge</span></button>
+   <button class="tile" onclick="labReact()"><div class="ph" style="display:flex;align-items:center;justify-content:center;font-family:Fredoka;font-size:24px;background:#3E8E7E;color:#fff">CLICK!</div><span>Reaction Time</span></button>
+   <button class="tile" onclick="labIllusion()"><div class="ph" style="display:flex;align-items:center;justify-content:center;font-family:Fredoka;font-size:24px;color:#8C6BB1">&lt;—&gt; &gt;—&lt;</div><span>Eye Trick</span></button>
+  </div><div id="lab"></div>`;
+}
+/* Stroop */
+const SCOLORS=[['RED','#D7263D'],['BLUE','#1F6FD1'],['GREEN','#2E9E5B'],['ORANGE','#E07A3F']];
+let stroop={};
+function labStroop(){
+  stroop={i:0,right:0,start:0,times:[]};
+  $('lab').innerHTML=`<div class="lab-stage"><h3>Color-Word Trick</h3><p>Click the button for the <b>ink color</b>, not the word. 8 rounds. Go fast!</p><button class="btn dark" onclick="stroopNext()">Start</button></div>`;
+}
+function stroopNext(){
+  if(stroop.i>=8){
+    const avg=Math.round(stroop.times.reduce((a,b)=>a+b,0)/stroop.times.length);
+    $('lab').innerHTML=`<div class="lab-stage"><h3>${stroop.right} of 8 right · about ${(avg/1000).toFixed(1)} seconds each</h3>
+     <p>Reading is so automatic that your brain reads the word before it names the color. Your <b>prefrontal cortex</b> has to step in and block the word, and that takes extra time. This is called the <b>Stroop effect</b>.</p><button class="btn" onclick="labStroop()">Try again</button></div>`;
+    light(['prefrontal','occipital']); return;
+  }
+  const w=SCOLORS[Math.floor(Math.random()*4)]; let ink; do{ink=SCOLORS[Math.floor(Math.random()*4)];}while(ink===w);
+  stroop.ink=ink[0]; stroop.start=performance.now();
+  $('lab').innerHTML=`<div class="lab-stage"><p>Round ${stroop.i+1} of 8</p><div class="stroop-word" style="color:${ink[1]}">${w[0]}</div>
+   <div class="actions" style="justify-content:center">${SCOLORS.map(c=>`<button class="btn" onclick="stroopPick('${c[0]}')">${c[0].charAt(0)+c[0].slice(1).toLowerCase()}</button>`).join('')}</div></div>`;
+}
+function stroopPick(c){stroop.times.push(performance.now()-stroop.start);if(c===stroop.ink)stroop.right++;stroop.i++;stroopNext();}
+/* Memory */
+const MEMWORDS=['apple','guitar','rocket','pillow','tiger','bridge','candle','penguin','ladder','cookie','helmet','violin','planet','sandal','turtle','basket'];
+let mem={};
+function labMemory(){
+  const pool=[...MEMWORDS].sort(()=>Math.random()-.5); mem={show:pool.slice(0,6),extra:pool.slice(6,12)};
+  let t=20;
+  $('lab').innerHTML=`<div class="lab-stage"><h3>Memorize these 6 words</h3><p style="font-family:Fredoka;font-size:28px">${mem.show.join(' · ')}</p><p>Time left: <b id="memT">20</b> seconds</p></div>`;
+  clearInterval(mem.timer);
+  mem.timer=setInterval(()=>{t--; if($('memT')) $('memT').textContent=t; if(t<=0){clearInterval(mem.timer);memTest();}},1000);
+}
+function memTest(){
+  const all=[...mem.show,...mem.extra].sort(()=>Math.random()-.5);
+  $('lab').innerHTML=`<div class="lab-stage"><h3>Which 6 did you see?</h3><div class="memgrid">${all.map(w=>`<label><input type="checkbox" value="${w}">${w}</label>`).join('')}</div><div id="memErr" class="err"></div><button class="btn dark" onclick="memScore()">Check my answers</button></div>`;
+}
+function memScore(){
+  const picked=[...document.querySelectorAll('.memgrid input:checked')].map(i=>i.value);
+  if(!picked.length){$('memErr').textContent='Pick at least one word first.';return;}
+  const right=picked.filter(w=>mem.show.includes(w)).length;
+  $('lab').innerHTML=`<div class="lab-stage"><h3>You remembered ${right} of 6${picked.length>right?` (plus ${picked.length-right} that weren't there)`:''}</h3>
+   <p>Your <b>working memory</b> holds only a few items at once. To move words into long-term memory, your <b>hippocampus</b> helps save them. Tip: make a silly story linking the words, and you'll remember more!</p><button class="btn" onclick="labMemory()">Try again</button></div>`;
+  light(['prefrontal','hippocampus']);
+}
+/* Reaction */
+let rx={};
+function labReact(){
+  rx={tries:[],state:'idle'};
+  $('lab').innerHTML=`<div class="lab-stage"><h3>Reaction Time</h3><p>When the box turns <b>green</b>, click it as fast as you can. 3 tries.</p><div class="react" id="rxBox" style="background:#3B2414" onclick="rxClick()">Click to start</div></div>`;
+}
+function rxClick(){
+  const b=$('rxBox');
+  if(rx.state==='idle'||rx.state==='done'){
+    if(rx.state==='done') rx.tries=[];
+    rx.state='wait'; b.style.background='#B3261E'; b.textContent='Wait for green...';
+    rx.t=setTimeout(()=>{rx.state='go';rx.start=performance.now();b.style.background='#2E9E5B';b.textContent='CLICK!';},1500+Math.random()*2500);
+  } else if(rx.state==='wait'){
+    clearTimeout(rx.t); rx.state='idle'; b.style.background='#E07A3F'; b.textContent='Too soon! Click to try again';
+  } else if(rx.state==='go'){
+    const ms=Math.round(performance.now()-rx.start); rx.tries.push(ms);
+    if(rx.tries.length<3){rx.state='idle';b.style.background='#3B2414';b.textContent=`${ms} ms! Click for try ${rx.tries.length+1}`;}
+    else{
+      rx.state='done'; const avg=Math.round(rx.tries.reduce((a,c)=>a+c,0)/3);
+      b.style.background='#3B2414'; b.textContent=`Average: ${avg} ms · Click to play again`;
+      b.insertAdjacentHTML('afterend',`<p>Most people react in about <b>200 to 300 milliseconds</b> (a quarter of a second). In that time, your <b>occipital lobe</b> sees green, your <b>frontal lobe</b> decides to click, and your <b>motor cortex</b> sends the signal down to your finger. The <b>cerebellum</b> keeps it smooth.</p>`);
+      light(['occipital','frontal','cerebellum']);
+    }
+  }
+}
+/* Illusion */
+function labIllusion(){
+  $('lab').innerHTML=`<div class="lab-stage"><h3>Eye Trick</h3><p>Which gold line is longer?</p>
+   <svg viewBox="0 0 400 200" width="100%" style="max-width:460px" id="illu">
+     <g stroke="#3B2414" stroke-width="4" stroke-linecap="round" fill="none">
+       <line x1="100" y1="60" x2="300" y2="60" stroke="#E0A92A" stroke-width="6"/>
+       <polyline points="125,35 100,60 125,85"/><polyline points="275,35 300,60 275,85"/>
+       <line x1="100" y1="150" x2="300" y2="150" stroke="#E0A92A" stroke-width="6"/>
+       <polyline points="75,125 100,150 75,175"/><polyline points="325,125 300,150 325,175"/>
+     </g>
+     <text x="20" y="66" font-family="Fredoka" font-size="20" fill="#3B2414">A</text><text x="20" y="156" font-family="Fredoka" font-size="20" fill="#3B2414">B</text>
+     <g id="guides" style="display:none" stroke="#E07A3F" stroke-width="2" stroke-dasharray="6 5"><line x1="100" y1="20" x2="100" y2="190"/><line x1="300" y1="20" x2="300" y2="190"/></g>
+   </svg>
+   <div class="actions" style="justify-content:center"><button class="btn" onclick="illuAns()">A</button><button class="btn" onclick="illuAns()">B</button><button class="btn" onclick="illuAns()">Same</button></div><div id="illuR"></div></div>`;
+}
+function illuAns(){
+  $('guides').style.display='';
+  $('illuR').innerHTML=`<p><b>They're exactly the same length!</b> The guide lines prove it. This is the <b>Müller-Lyer illusion</b>. Your <b>occipital lobe</b> doesn't just record what your eyes see. It makes quick guesses, using clues like the arrow shapes, and sometimes the guess is wrong.</p>`;
+  light(['occipital']);
+}
+
+/* ----- Ask the Brain ----- */
+function renderAsk(){
+  $('roomBody').innerHTML=`
+   <label class="lb" for="askInput">Your brain question</label>
+   <p class="example">Example: Why do I cry when I chop onions? Why do I remember songs from years ago?</p>
+   <textarea id="askInput" rows="2" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();askBrain();}"></textarea>
+   <div class="actions" style="margin:8px 0"><button class="btn dark" onclick="askBrain()">Ask the Brain</button></div>
+   <div class="chips">${ASK_CHIPS.map(c=>`<button class="chip" onclick="$('askInput').value=this.textContent;askBrain()">${esc(c)}</button>`).join('')}</div>
+   <div id="askErr" class="err"></div><div id="askBox"></div>`;
+}
+async function askBrain(extra){
+  let q=$('askInput').value.trim(); $('askErr').textContent='';
+  if(!q){$('askErr').textContent='Type a brain question first.';return;}
+  if(extra) q=q+' ('+extra+')';
+  const box=$('askBox'); box.innerHTML=loadingHTML('Mr. Paul is lighting up the brain...'); clearLights();
+  try{
+    const d=await callAPI({action:'ask',question:q});
+    if(d.crisis){box.innerHTML=crisisHTML();return;}
+    if(d.clarify){
+      box.innerHTML=`<div class="answer"><b>Mr. Paul asks:</b> ${esc(d.clarify)}</div><label class="lb" for="clarInput">Your answer</label><div class="row"><input type="text" id="clarInput"><button class="btn dark" onclick="askBrain($('clarInput').value)">Send</button></div>`;
+      return;
+    }
+    const o={title:d.title,steps:(d.steps||[]).map((s,i)=>({r:(d.regions||[])[i]||null,t:s.title,x:s.text})),coach:d.coachTip,life:d.lifespan,terms:d.terms,key:d.keyThing};
+    currentContext=contextFrom(o); lastAsk=d;
+    const im=d.closestMoment?`${d.closestMoment}-${level}.png`:'';
+    box.innerHTML=(d.personal?`<div class="notice">This explains the general science. For anything about your own health, a doctor or counselor is the best person to ask.</div>`:'')+
+      explainHTML(o,im||null)+
+      ((d.followups||[]).length?`<h3 class="sec-title">Curious about...</h3><div class="chips">${d.followups.map(f=>`<button class="chip" onclick="$('askInput').value=this.textContent;askBrain()">${esc(f)}</button>`).join('')}</div>`:'');
+    if(!im) box.insertAdjacentHTML('afterbegin',`<div class="fallback" style="aspect-ratio:auto;min-height:120px;margin-bottom:10px"><div><small>Key thing to remember</small>${esc(d.keyThing||d.title)}</div></div>`);
+    lightPath(o.steps); revealSteps();
+    say('Here is what happens in your brain. Tap a step to see its part glow!');
+  }catch(e){box.innerHTML=`<p class="err">${esc(e.message)}</p>`;}
+}
+
+/* ================= WHO'S WHO ================= */
+function renderWho(){
+  $('whoBody').innerHTML=`
+   <p>Psychology, psychiatry, therapy... it can get confusing. Here's who does what, in plain English.</p>
+   <div class="who">${WHO.map(w=>`<div class="card"><h4>${w.n}</h4>
+     <p><b>Training:</b> ${esc(w.train)}</p><p><b>Focus:</b> ${esc(w.focus)}</p>
+     <p><b>Prescribes medicine?</b> <span class="pill ${w.rx[0]}">${esc(w.rx[1])}</span></p>
+     <p><b>People go for:</b> ${esc(w.go)}</p></div>`).join('')}</div>
+   <h3 class="sec-title">Brain vs. mind</h3>
+   <div class="card"><p>Think of the <b>brain</b> as the hardware: the actual organ, its cells and chemicals. The <b>mind</b> is more like the software: your thoughts, feelings, memories and habits.</p>
+   <p><b>Neuroscience</b> studies how the brain physically works. <b>Psychology</b> studies the mind and behavior. <b>Psychiatry</b> is the branch of medicine that diagnoses and treats mental illness.</p></div>
+   <h3 class="sec-title">Words decoded</h3>
+   <div class="terms">
+     <p><b>Anxiety vs. an anxiety disorder:</b> Everyone feels anxious sometimes. It becomes a disorder when worry is strong, lasts a long time and gets in the way of daily life.</p>
+     <p><b>Sadness vs. depression:</b> Sadness passes. Depression is a health condition with low mood or loss of interest most days for at least two weeks, along with other changes.</p>
+     <p><b>CBT:</b> Short for cognitive behavioral therapy, a common talk therapy that helps people notice and change unhelpful thoughts and habits.</p>
+     <p><b>Diagnosis:</b> A professional's careful conclusion about a health condition, based on an evaluation, not a quick quiz.</p>
+     <p><b>Psychotherapy:</b> The formal name for talk therapy with a trained professional.</p>
+     <p><b>Neurodivergent:</b> A term for brains that work differently from what's considered typical, such as with ADHD, autism or dyslexia.</p>
+   </div>
+   <h3 class="sec-title">Mental health: myth or truth?</h3>
+   <div class="terms">
+     <p><b>Myth:</b> Seeing a therapist means something is seriously wrong. <b>Truth:</b> Lots of people use therapy for everyday stress, big changes or just to grow.</p>
+     <p><b>Myth:</b> Mental health problems are a sign of weakness. <b>Truth:</b> They're health conditions, like asthma or diabetes, and they're treatable.</p>
+     <p><b>Myth:</b> Kids don't have mental health issues. <b>Truth:</b> Kids and teens can, and getting help early makes a big difference.</p>
+     <p><b>Myth:</b> You can just snap out of it. <b>Truth:</b> Support, treatment and time help. Willpower alone usually isn't enough.</p>
+   </div>
+   <p class="example" style="margin-top:10px">This section is for learning. It doesn't diagnose anything or replace a professional.</p>
+   <div class="crisis"><b>Need help now?</b> Call or text <b>988</b> (Suicide &amp; Crisis Lifeline, US), any time, day or night. If someone is in immediate danger, call 911.</div>`;
+}
+function openWho(){stopRead();renderWho();$('drawer').classList.add('open');$('shade').classList.add('open');}
+function closeWho(){$('drawer').classList.remove('open');$('shade').classList.remove('open');}
+
+/* ================= LEVEL ================= */
+function setLevel(l){
+  level=l; $('lvKid').classList.toggle('on',l==='kid'); $('lvAdult').classList.toggle('on',l==='adult');
+  say(l==='adult'?'Adult level: grown-up characters, plus Who\'s Who of the Mind for psychology questions.':'Ages 10–17 level: kid and teen characters. Let\'s explore!');
+  if(currentRoom==='watch'){ currentMoment?showMoment(currentMoment):renderWatch(); }
+  if(l==='adult') setTimeout(()=>{ if(!$('drawer').classList.contains('open')) say('Adult level is on. Tap "Who\'s Who of the Mind" at the top to sort out psychologists, psychiatrists and therapists.'); },2500);
+}
+
+/* ================= READ ALOUD ================= */
+let paused=false;
+function readText(){
+  const t=$('roomBody').innerText.split('Ask a follow-up question')[0].replace(/\s+/g,' ').trim();
+  return t.slice(0,4000);
+}
+function readAloud(){
+  if(!('speechSynthesis' in window)){say('Sorry, read-aloud isn\'t supported in this browser.');return;}
+  if(!$('room').classList.contains('open')) return;
+  speechSynthesis.cancel(); paused=false; $('pauseBtn').textContent='Pause';
+  const u=new SpeechSynthesisUtterance(readText()); u.rate=.98; speechSynthesis.speak(u);
+}
+function pauseRead(){
+  if(!('speechSynthesis' in window)) return;
+  if(!paused && speechSynthesis.speaking){speechSynthesis.pause();paused=true;$('pauseBtn').textContent='Resume';}
+  else if(paused){speechSynthesis.resume();paused=false;$('pauseBtn').textContent='Pause';}
+}
+function stopRead(){if('speechSynthesis' in window) speechSynthesis.cancel(); paused=false; if($('pauseBtn')) $('pauseBtn').textContent='Pause';}
+function restartRead(){stopRead();readAloud();}
+
+/* ================= START ================= */
+$('banner').innerHTML=BANNER.map(b=>`<img src="${b}" alt="" onerror="this.style.visibility='hidden'">`).join('');
+buildSpots();
+</script>
+</body>
+</html>
