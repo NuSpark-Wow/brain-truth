@@ -34,7 +34,7 @@
     var title = reason === "budget" ? "You've reached this month's limit" : reason === "preview" ? "This is a members feature" : "You've used your tries";
     var text = reason === "budget"
       ? "Your membership has hit its monthly usage limit. It resets at the start of next month. Questions? Contact us at nusparklearnwow.com/support."
-      : "Join LearnWow to unlock all 40+ experiences. 7-day trial, then $29.99/month. Cancel anytime.";
+      : "Join LearnWow to unlock all 50+ experiences. 7-day trial, then $29.99/month. Cancel anytime.";
     var box = document.createElement("div");
     box.setAttribute("style", "position:fixed;inset:0;z-index:2147483647;background:rgba(10,25,60,.72);display:flex;align-items:center;justify-content:center;padding:20px;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif");
     var btn = "display:inline-block;margin:6px;padding:14px 28px;border-radius:40px;font-weight:800;font-size:17px;text-decoration:none;";
@@ -67,7 +67,7 @@
       nudged = true;
       var n = document.createElement("div");
       n.setAttribute("style", "position:fixed;left:12px;bottom:58px;z-index:2147483646;max-width:300px;background:#fff;color:#123166;border-radius:14px;padding:12px 14px;font:14px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;box-shadow:0 10px 26px rgba(0,0,0,.3);border-top:4px solid #F2B33D");
-      n.innerHTML = '<b>One try left!</b><br>Members get every one of the 40+ experiences, with no limits. Start with a 7-day trial and cancel anytime.<div style="margin-top:8px"><a target="_top" href="' + JOIN + '" style="background:#F2B33D;color:#123166;font-weight:800;padding:7px 14px;border-radius:999px;text-decoration:none">See membership</a> <button type="button" style="background:none;border:0;color:#123166;text-decoration:underline;cursor:pointer;font-size:13px">Got it</button></div>';
+      n.innerHTML = '<b>One try left!</b><br>Members get every one of the 50+ experiences, with no limits. Start with a 7-day trial and cancel anytime.<div style="margin-top:8px"><a target="_top" href="' + JOIN + '" style="background:#F2B33D;color:#123166;font-weight:800;padding:7px 14px;border-radius:999px;text-decoration:none">See membership</a> <button type="button" style="background:none;border:0;color:#123166;text-decoration:underline;cursor:pointer;font-size:13px">Got it</button></div>';
       n.querySelector("button").onclick = function () { n.remove(); };
       (document.body || document.documentElement).appendChild(n);
       setTimeout(function () { if (n.parentNode) n.remove(); }, 15000);
@@ -233,6 +233,50 @@ input[type=text]:focus,textarea:focus{outline:none;border-color:var(--honey-dark
 .dots span{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--orange);margin:0 2px;animation:bounce 1s infinite}
 .dots span:nth-child(2){animation-delay:.15s}.dots span:nth-child(3){animation-delay:.3s}
 @keyframes bounce{50%{transform:translateY(-7px)}}
+/* moving hourglass (Learn...Wow! waiting indicator) */
+.hg{display:inline-block;width:34px;height:48px;position:relative;animation:hgflip 2.4s ease-in-out infinite;flex:none}
+.hg:before,.hg:after{content:"";position:absolute;left:0;width:34px;height:22px;border:3px solid #F6C445;box-sizing:border-box}
+.hg:before{top:0;border-radius:4px 4px 50% 50%/4px 4px 100% 100%;background:linear-gradient(#3B2414,#3B2414) center bottom/100% 0 no-repeat;animation:hgdrain 2.4s linear infinite}
+.hg:after{bottom:0;border-radius:50% 50% 4px 4px/100% 100% 4px 4px;background:linear-gradient(#3B2414,#3B2414) center bottom/100% 0 no-repeat;animation:hgfill 2.4s linear infinite}
+.loading.small .hg{transform:scale(.75);animation-name:hgflipsm}
+.hg-sm{transform:scale(.5);margin:-12px -8px;animation-name:hgflipxs}
+@keyframes hgdrain{0%{background-size:100% 70%}80%,100%{background-size:100% 0}}
+@keyframes hgfill{0%{background-size:100% 0}80%,100%{background-size:100% 70%}}
+@keyframes hgflip{0%,80%{transform:rotate(0)}100%{transform:rotate(180deg)}}
+@keyframes hgflipsm{0%,80%{transform:scale(.75) rotate(0)}100%{transform:scale(.75) rotate(180deg)}}
+@keyframes hgflipxs{0%,80%{transform:scale(.5) rotate(0)}100%{transform:scale(.5) rotate(180deg)}}
+/* realistic AI image under each step photo */
+.photo .ph img.on{cursor:zoom-in}
+.ai-area{padding:0 10px 10px}
+.ai-btn{display:block;width:100%;border:2px solid #3B2414;background:#fff;color:#3B2414;border-radius:999px;padding:9px 12px;font:inherit;font-weight:800;font-size:14px;cursor:pointer;min-height:42px}
+.ai-btn:hover{background:#eef5fc}
+.ai-wait{display:flex;align-items:center;gap:10px;color:var(--soft);font-size:13.5px;font-weight:700;padding:6px 2px}
+.ai-pic img{width:100%;border-radius:10px;display:block;cursor:zoom-in;margin-top:4px}
+.ai-label{font-size:12px;color:#b45309;font-weight:800;margin:6px 0}
+.ai-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.ai-dl{border:1px solid #c9d2db;background:#f4f7fa;color:var(--ink);border-radius:999px;padding:6px 12px;font:inherit;font-weight:700;font-size:13px;cursor:pointer}
+.ai-tweak{margin-top:8px}
+.ai-tweak label{display:block;font-size:12.5px;font-weight:800;color:var(--steel);margin-bottom:4px}
+.ai-trow{display:flex;gap:6px}
+.ai-trow input{flex:1;min-width:0;border:1px solid #c9d2db;border-radius:9px;padding:8px 9px;font:inherit;font-size:16px;outline:none}
+.ai-trow input:focus{border-color:#3B2414}
+.ai-trow button{flex:none;border:0;border-radius:9px;background:#3B2414;color:#fff;font-weight:800;padding:0 12px;cursor:pointer}
+.ai-trow button:disabled{opacity:.5}
+.ai-hint{font-size:11.5px;color:var(--soft);margin-top:4px}
+.ai-note{font-size:12.5px;color:#9a3412;margin-top:6px}
+/* tap to enlarge: opens right where the picture is */
+.lwlb{position:absolute;left:0;right:0;top:0;background:rgba(10,16,24,.93);display:none;z-index:99999;padding:0 12px}
+.lwlb-in{position:relative;max-width:1100px;margin:0 auto;padding:52px 0 24px;display:flex;flex-direction:column;align-items:center;gap:12px}
+.lwlb img{width:100%;height:auto;border-radius:10px;background:#fff}
+.lwlb .x{position:absolute;top:4px;right:0;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.18);color:#fff;font-size:30px;cursor:pointer;line-height:1}
+.lwlb .lbl{color:#F6C445;font-size:13px;font-weight:700}
+.lwlb .dl{border:1px solid #F6C445;background:transparent;color:#F6C445;border-radius:999px;padding:9px 18px;font:inherit;font-weight:700;cursor:pointer}
+.lwlb .hide,.ai-area .hide{display:none !important}
+@media print{.ai-btn,.ai-tweak,.ai-dl,.lwlb{display:none !important}}
+.loading .hg{flex-shrink:0}
+img.scene{cursor:zoom-in}
+.hide{display:none !important}
+
 .answer{background:#fff;border-left:5px solid var(--teal);border-radius:0;padding:10px 14px;margin:10px 0}
 .notice{background:#FDECEA;border:2px solid #F3B8B3;border-radius:14px;padding:12px 14px;font-weight:600}
 .mapinfo{min-height:120px}
@@ -437,6 +481,7 @@ footer b{color:var(--espresso)}
   <div id="whoBody"></div>
 </aside>
 
+<div class="lwlb" id="lwlb"><div class="lwlb-in" id="lwlbIn"><button class="x" aria-label="Close" id="lwlbX">&times;</button><img id="lwlbImg" alt=""><div class="lbl hide" id="lwlbLbl">AI illustration, not a real photo</div><button class="dl hide" id="lwlbDl">&#11015; Download Picture</button></div></div>
 <script>
 /* ================= DATA ================= */
 const REGIONS = {
@@ -854,6 +899,97 @@ let currentTopic = 'the brain';
 const API = '/api/brain';
 
 /* ================= HELPERS ================= */
+/* ---------- "See a Realistic AI Image" (Gemini, made only when tapped, kept for this visit only) ---------- */
+const aiMem = {};
+function el(tag, props, ...kids){
+  const n = document.createElement(tag);
+  for (const k in (props || {})) {
+    if (k === "text") n.textContent = props[k];
+    else if (k === "class") n.className = props[k];
+    else if (k.slice(0, 2) === "on") n.addEventListener(k.slice(2), props[k]);
+    else n.setAttribute(k, props[k]);
+  }
+  kids.forEach(c => n.append(c));
+  return n;
+}
+
+function aiArea(desc){
+  const key = desc.slice(0, 300);
+  const box = el("div", { class: "ai-area" });
+  const btn = el("button", { class: "ai-btn", type: "button", text: "✨ See a Realistic AI Image" });
+  const wait = el("div", { class: "ai-wait hide" }, el("span", { class: "hg hg-sm", "aria-hidden": "true" }), el("span", { text: "Making a realistic picture (about 30 seconds)…" }));
+  const note = el("div", { class: "ai-note hide" });
+  const pic = el("div", { class: "ai-pic hide" });
+  box.append(btn, wait, pic, note);
+  let cur = null, tweaks = 0;
+  const show = d => {
+    cur = d; pic.innerHTML = "";
+    const im = el("img", { src: "data:" + d.type + ";base64," + d.data, alt: "AI illustration", title: "Tap to see it bigger" });
+    im.addEventListener("click", () => openBig(im, cur));
+    const input = el("input", { type: "text", maxlength: "200", autocomplete: "off", "aria-label": "Change the picture" });
+    const go = el("button", { type: "button", text: "Update" });
+    const tweak = async () => {
+      const change = input.value.trim(); if (!change) return;
+      if (tweaks >= 4) { note.textContent = "That's the most changes for one picture."; note.classList.remove("hide"); return; }
+      go.disabled = true; note.classList.add("hide"); wait.classList.remove("hide");
+      try { const d2 = await callAi({ prompt: desc, edit: cur, change }); tweaks++; aiMem[key] = d2; show(d2); }
+      catch(e){ note.textContent = e.message; note.classList.remove("hide"); go.disabled = false; }
+      wait.classList.add("hide");
+    };
+    go.onclick = tweak; input.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); tweak(); } });
+    pic.append(im, el("div", { class: "ai-label", text: "AI illustration, not a real photo" }),
+      el("div", { class: "ai-row" }, el("button", { class: "ai-dl", type: "button", text: "⬇ Download Picture", onclick: () => downloadPic(cur) })),
+      el("div", { class: "ai-tweak" }, el("label", { text: "Change the picture?" }), el("div", { class: "ai-trow" }, input, go),
+        el("div", { class: "ai-hint", text: "Examples: show it from the side · zoom in closer · make the glow brighter" })));
+    pic.classList.remove("hide"); btn.classList.add("hide");
+  };
+  if (aiMem[key]) show(aiMem[key]);
+  btn.onclick = async () => {
+    btn.classList.add("hide"); note.classList.add("hide"); wait.classList.remove("hide");
+    try { const d = await callAi({ prompt: desc }); aiMem[key] = d; show(d); }
+    catch(e){ note.textContent = e.message; note.classList.remove("hide"); btn.textContent = "✨ Try the Realistic AI Image again"; btn.classList.remove("hide"); }
+    wait.classList.add("hide");
+  };
+  return box;
+}
+async function callAi(body){
+  const r = await fetch("/api/aiimage", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok || !d.data) throw new Error(d.error || d.message || "The picture couldn't be made this time.");
+  return { type: d.type, data: d.data };
+}
+function downloadPic(d){
+  if (!d) return;
+  const bytes = Uint8Array.from(atob(d.data), c => c.charCodeAt(0));
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([bytes], { type: d.type }));
+  const name = currentTopic || "brain-truth";
+  a.download = String(name).replace(/[^a-z0-9 _-]+/gi, "").trim().replace(/\s+/g, "-").toLowerCase().slice(0, 50) + "-ai-image." + (d.type.indexOf("jpeg") > -1 ? "jpg" : "png");
+  document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+}
+/* tap any picture to see it bigger (opens where the picture is) */
+let bigPic = null;
+function openBig(imgEl, aiData){
+  const lb = document.getElementById("lwlb"); if (!lb || !imgEl.src) return;
+  bigPic = aiData;
+  document.getElementById("lwlbImg").src = imgEl.src;
+  document.getElementById("lwlbLbl").classList.toggle("hide", !aiData);
+  document.getElementById("lwlbDl").classList.toggle("hide", !aiData);
+  const top = imgEl.getBoundingClientRect().top + window.scrollY;
+  lb.style.height = Math.max(document.documentElement.scrollHeight, top + 1400) + "px";
+  document.getElementById("lwlbIn").style.marginTop = Math.max(0, top - 60) + "px";
+  lb.style.display = "block";
+}
+function closeBig(){ const lb = document.getElementById("lwlb"); if (lb) lb.style.display = "none"; }
+document.addEventListener("click", e => {
+  const t = e.target; if (!t) return;
+  if (t.id === "lwlbX" || t.id === "lwlbImg" || t.id === "lwlb" || t.id === "lwlbIn") closeBig();
+  if (t.id === "lwlbDl") downloadPic(bigPic);
+  if (t.tagName === "IMG" && t.classList.contains("scene")) openBig(t, null);
+});
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeBig(); });
+function addAi(boxId, desc){ const b = document.getElementById(boxId); if (b) { b.innerHTML = ""; b.appendChild(aiArea(desc)); } }
+
 const $ = id => document.getElementById(id);
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function bold(s){return esc(s).replace(/\*\*(.+?)\*\*/g,'<b class="aiterm">$1</b>');}
@@ -872,7 +1008,7 @@ function imgFail(el){
   inner.appendChild(sm); inner.appendChild(document.createTextNode(el.dataset.fb||el.alt||'')); d.appendChild(inner);
   el.replaceWith(d);
 }
-function loadingHTML(msg){return `<div class="loading"><span class="dots"><span></span><span></span><span></span></span>${esc(msg)}</div>`;}
+function loadingHTML(msg){return `<div class="loading"><span class="hg hg-sm" aria-hidden="true"></span>${esc(msg)}</div>`;}
 async function callAPI(payload){
   const r = await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({level,mode},payload))});
   const data = await r.json().catch(()=>({error:'Something went wrong. Try again.'}));
@@ -1188,10 +1324,12 @@ function showRegion(id){
    <h4 style="margin:10px 0 4px">In everyday life</h4><ul style="margin:0 0 8px">${(r.life instanceof Array?r.life:[r.life]).map(x=>`<li>${x}</li>`).join('')}</ul>
    ${(r.facts||[r.fact]).map(f=>`<div class="keything" style="margin:8px 0">Wow...Who Knew? ${f}</div>`).join('')}
    ${r.healthy?`<div class="coach" style="margin:8px 0"><b>Keep it healthy:</b> ${r.healthy}</div>`:''}
+   <div id="regionAi"></div>
    ${moreLinks(r.name+' brain')}
    <div class="actions" style="margin:0"><button class="btn small dark" onclick="regionMore('${id}',this)">Go deeper (double length)</button>
    <button class="btn small" onclick="copyForAI(this,'the ${r.name.replace(/'/g,'')}','mapInfo')">Copy for another AI</button></div><div id="regionMoreBox"></div>`;
   linkTerms(box);
+  addAi('regionAi','A realistic, museum-quality anatomical model of the human brain, seen from the side, with the '+r.name+' area glowing softly so it stands out from the rest. '+r.does.replace(/<[^>]+>/g,'').slice(0,240));
   const rel=MOMENTS.filter(m=>m.steps.some(st=>st.r===id||(id==='frontal'&&st.r==='prefrontal'))).slice(0,4);
   $('related').innerHTML=rel.length?`<h3 class="sec-title" style="margin-top:0">See it in action</h3><p class="example">Moments where the ${r.name} does the work. Tap one to watch it light up.</p>
     <div class="grid g2">${rel.map(m=>`<button class="tile" onclick="openRoom('watch');showMoment('${m.id}')">${img(`${m.id}-${level}.jpg`,m.title,'',m.title)}<span>${esc(m.title)}</span></button>`).join('')}${rel.length%2?`<button class="tile" onclick="openRoom('ask');$('askInput').value='What does the ${r.name} do in everyday life?'"><div class="ph" style="display:flex;align-items:center;justify-content:center;text-align:center;padding:10px;font-family:Fredoka;font-size:20px;color:#3B2414">Ask the Brain about the ${r.name}</div><span>Ask your own question</span></button>`:''}</div>`
@@ -1219,7 +1357,8 @@ async function animalReport(){
       <p><b>Brain size:</b> ${esc(d.size)}</p><p><b>Standout part:</b> ${esc(d.standout)}</p>
       <p><b>Its brain superpower:</b> ${esc(d.superpower)}</p><p><b>How it senses the world:</b> ${esc(d.senses)}</p>
       <p><b>Compared to our brain:</b> ${esc(d.compare)}</p>
-      <div class="keything">Wow...Who Knew? ${esc(d.funFact)}</div>${terms?`<div class="terms"><h4>Words to know</h4>${terms}</div>`:''}</div>`;
+      <div class="keything">Wow...Who Knew? ${esc(d.funFact)}</div>${terms?`<div class="terms"><h4>Words to know</h4>${terms}</div>`:''}<div id="animalAi"></div></div>`;
+    addAi('animalAi','A realistic nature photo of a '+d.animal+' in its natural home, with a clean museum-style anatomical model of its brain shown beside it. The brain\'s standout part: '+String(d.standout||'').slice(0,200));
     say('Here is the '+d.animal+' brain report. Every animal brain is built for its own life!');
   }catch(e){box.innerHTML=`<p class="err">${esc(e.message)}</p>`;}
 }
@@ -1481,6 +1620,8 @@ async function askBrain(extra,ids){
       explainHTML(o,im||null)+
       ((d.followups||[]).length?`<h3 class="sec-title">Curious about...</h3><div class="chips">${d.followups.map(f=>`<button class="chip" onclick="$('${ids.input}').value=this.textContent;${own?'ownMoment':'askBrain'}()">${esc(f)}</button>`).join('')}</div>`:'');
     if(!im) box.insertAdjacentHTML('afterbegin',`<div class="fallback" style="aspect-ratio:auto;min-height:120px;margin-bottom:10px"><div><small>Key thing to remember</small>${esc(d.keyThing||d.title)}</div></div>`);
+    box.insertAdjacentHTML('afterbegin','<div id="askAi"></div>');
+    addAi('askAi','A realistic, true-to-life everyday scene showing this brain moment: '+(d.title||q)+'. '+String(d.keyThing||'').slice(0,240)+' Show the real-life situation, bright natural light.');
     lightPath(o.steps); revealSteps(); linkTerms(box);
     if(own) box.scrollIntoView({behavior:'smooth',block:'start'});
     say('Here is what happens in your brain. Tap a step to see its part glow!');
